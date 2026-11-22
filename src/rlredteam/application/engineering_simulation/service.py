@@ -29,7 +29,15 @@ class SimulationService:
             catalogue = (
                 catalogue_metadata() if spec.vulnerabilities.mode == "catalogue_metadata" else None
             )
-            topology, assignments, catalogue_hash = generate(spec, catalogue)
+            generation = None
+            if spec.generator_version == "v2":
+                from .topology_v2 import build_base, apply_overlays, generation_metadata
+
+                base = build_base(spec, catalogue)
+                topology, assignments, catalogue_hash = apply_overlays(spec, base)
+                generation = generation_metadata(spec, base)
+            else:
+                topology, assignments, catalogue_hash = generate(spec, catalogue)
             identifier = "engineering-" + uuid.uuid4().hex
             record = {
                 "simulation_id": identifier,
@@ -51,6 +59,8 @@ class SimulationService:
                 "ppo_compatibility": "Not evaluated",
                 "example_provenance": origin,
             }
+            if generation is not None:
+                record["generation"] = generation
             record = json.loads(json.dumps(record))
             self.repository.save(identifier, "specification", record)
             return record
@@ -108,6 +118,8 @@ class SimulationService:
                 topology_sha256=record["topology_sha256"],
                 catalogue_snapshot_sha256=record["catalogue_snapshot_sha256"],
             )
+            if spec.generator_version == "v2":
+                result["generation"] = record["generation"]
             result = json.loads(json.dumps(result))
             self.repository.save(identifier, "result", result)
             return result

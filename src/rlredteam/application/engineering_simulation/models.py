@@ -2,7 +2,7 @@
 
 import re
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 MAX_SERVICE_TEMPLATES = 12
 
@@ -124,6 +124,17 @@ class ExampleOrigin(StrictModel):
 
 
 class SimulationSpec(StrictModel):
+    generator_version: Literal["v1", "v2"] = "v1"
+
+    @model_serializer(mode="wrap")
+    def serialize_generator_version(self, handler):
+        document = handler(self)
+        # Preserve the original sealed specification/preset hashes for legacy runs.
+        # Missing version and explicit v1 have precisely the same legacy meaning.
+        if self.generator_version == "v1":
+            document.pop("generator_version", None)
+        return document
+
     name: str = Field(min_length=1, max_length=100)
     critical_asset_label: str | None = Field(default=None, min_length=1, max_length=100)
     example_origin: ExampleOrigin | None = None

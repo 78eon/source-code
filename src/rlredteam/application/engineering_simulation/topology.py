@@ -19,6 +19,16 @@ def catalogue_metadata(path=None):
 
 
 def generate(spec: SimulationSpec, catalogue=None):
+    """Dispatch explicitly; historical specifications always retain v1 semantics."""
+    if spec.generator_version == "v2":
+        from .topology_v2 import generate_v2
+
+        return generate_v2(spec, catalogue)
+    return generate_v1(spec, catalogue)
+
+
+def generate_v1(spec: SimulationSpec, catalogue=None):
+    """Legacy generator: preserve RNG consumption, ordering and output unchanged."""
     from rlredteam.enterprise.model import (
         TrueTopology,
         EnterpriseNode,

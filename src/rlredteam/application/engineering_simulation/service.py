@@ -35,7 +35,7 @@ class SimulationService:
 
                 base = build_base(spec, catalogue)
                 topology, assignments, catalogue_hash = apply_overlays(spec, base)
-                generation = generation_metadata(spec, base)
+                generation = generation_metadata(spec, base, topology)
             else:
                 topology, assignments, catalogue_hash = generate(spec, catalogue)
             identifier = "engineering-" + uuid.uuid4().hex

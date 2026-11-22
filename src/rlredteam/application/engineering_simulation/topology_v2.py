@@ -156,9 +156,43 @@ def apply_overlays(spec: SimulationSpec, base: BaseTopologyV2):
     return topology, assignments, base.catalogue_snapshot_sha256
 
 
-def generation_metadata(spec, base):
+def _firewall_denials(spec, base, effective):
+    """Describe configured pivot edges removed by the firewall, not episode events."""
+    if not spec.controls.firewall_segmentation:
+        return []
+    topology = json.loads(base.topology_json)
+    nodes = {node["id"]: node for node in topology["nodes"]}
+    permitted = {
+        (edge.source, edge.target) for edge in effective.edges if edge.type == EdgeType.PIVOTS_TO
+    }
+    denials = []
+    for edge in topology["edges"]:
+        source, target = edge["source"], edge["target"]
+        if edge["type"] != EdgeType.PIVOTS_TO or (source, target) in permitted:
+            continue
+        source_zone = spec.subnets[nodes[source]["attributes"]["subnet"]].label
+        destination_zone = spec.subnets[nodes[target]["attributes"]["subnet"]].label
+        denials.append(
+            {
+                "control_model_version": "v2",
+                "control": "firewall_segmentation",
+                "effect": "blocked_reachability",
+                "source_zone": source_zone,
+                "destination_zone": destination_zone,
+                "source_entity": source,
+                "destination_entity": target,
+                "relationship": edge["type"],
+                "reason": "cross_zone_policy",
+            }
+        )
+    return denials
+
+
+def generation_metadata(spec, base, effective):
     return {
         "generator_version": "v2",
+        "control_model_version": "v2",
+        "firewall_denials": _firewall_denials(spec, base, effective),
         "base_topology_sha256": base.topology_sha256,
         "control_overlays": spec.controls.model_dump(),
         "segmentation_policy": spec.segmentation,

@@ -73,12 +73,32 @@ def test_service_created_spec_preserves_original_numeric_provenance():
     assert digest(normalized) != record["specification_sha256"]
 
 
-def test_reserved_v3_service_creation_fails_without_saving(tmp_path):
+def test_v3_without_mfa_saves_inert_base(tmp_path):
     document = fixture_record("legacy")["specification"]
-    spec = SimulationSpec.model_validate(
-        document | {"generator_version": "v3", "control_model_version": "v3"}
-    )
+    spec = SimulationSpec.model_validate(document | {
+        "generator_version": "v3", "control_model_version": "v3",
+        "controls": document["controls"] | {"mfa": False},
+    })
     service = SimulationService(tmp_path / "engineering-simulations")
-    with pytest.raises(ValueError, match="v3.*reserved and not implemented"):
+    record = service.create(spec)
+    assert len(service.list()["items"]) == 1
+    assert service.get(record["simulation_id"]) == record
+    for key in ("generator_version", "control_model_version"):
+        assert record["specification"][key] == record["generation"][key] == "v3"
+    assert record["generation"]["control_overlays"]["mfa"] is False
+    inert = {n["id"]: n["attributes"]["inert_role"] for n in record["topology"]["nodes"]
+            if "inert_role" in n["attributes"]}
+    assert sorted(inert.values()) == ["gateway", "session"]
+    assert all(e["source"] not in inert and e["target"] not in inert for e in record["topology"]["edges"])
+
+
+def test_v3_with_mfa_fails_without_saving(tmp_path):
+    document = fixture_record("legacy")["specification"]
+    spec = SimulationSpec.model_validate(document | {
+        "generator_version": "v3", "control_model_version": "v3",
+        "controls": document["controls"] | {"mfa": True},
+    })
+    service = SimulationService(tmp_path / "engineering-simulations")
+    with pytest.raises(ValueError, match="MFA overlay not implemented for v3"):
         service.create(spec)
     assert service.list()["items"] == []

@@ -1,0 +1,80 @@
+{
+  "generator_file_sha256": "afe58f3d58ef3ee75b11664feab98d9b01f6ed8eb044ff4bd885f07384a23e0c",
+  "overrides": {
+    "control_model_version": "v3",
+    "generator_version": "v3",
+    "mfa": false,
+    "seed": "inner key"
+  },
+  "parent_commit": "a3182e98a9096c13538f3e12e8e3d9094833affc",
+  "preset_spec_hashes": {
+    "financial-services": "915c5aaf6e668f694add439a5d7f8e5f83a76cc6d51bb18168dd3751d74e3539",
+    "hardened-enterprise": "64ccfeaafd6b9b35b84fe7c71ecd1c528e659e6b7b16bfaa197eef0def5cb05e",
+    "healthcare": "d7b5019229b7f0ffd59d6c04927a03e958d9745b23558e25058c03ee72a12e8c",
+    "large-enterprise": "555c8c9d2abb845ae543b3cc4710bc4218de0a266f9f0d9ca5b92bb52e1acb55",
+    "manufacturing": "0aae78311d9940f2e65b0a412d350d160ff1c267092bfbeb4151f94be6c186c5",
+    "small-office": "92e045476c4fa2b668b79299a1ddb34f31a373b6f2e005fd69c1f7120191150d",
+    "university": "2e735a5372f3c61358b56bdc656efb55698d236dcd305c23dd51ff65f7889f08",
+    "vulnerable-lab": "d7ea832cf3c98d0e879779ae96d95bd96cc333ffbef73170b710791a84cf2b32"
+  },
+  "presets": {
+    "financial-services": {
+      "7": "4e7a983b3896ba15ebcfea61b2c7bb9d7ab2d321a4eba8b4486e6adb92673a82",
+      "11": "d0a4833e6649f91106630298f9ad1128c759acc6e784e5fa15d349b6f2ba9ac2",
+      "19": "fbea95114b3b980061abfbe4d0b7dd4cbd098e5e5e3a32c40674ce26448f68ba",
+      "23": "7883973d8babeff586bf8fab116c214382def9ec83a242dde805621fc1da5d2c",
+      "31": "526294c1d3a5d5aa1b0ec2ef32eef4a3aabdfbc4f74101ef0e3824cc8a22bd52"
+    },
+    "hardened-enterprise": {
+      "7": "1b02f55d5e18b9bdbf83d53534fd5643f9d030de3274546b4d788778ba5e6c64",
+      "11": "f0eabe81625a9f611dd3d724c1e986697a56d50be0d656a77245f31e6b0e2552",
+      "19": "4183bf1e6289b49478aa96ef810f3806a324794a0ff3dd4b228309122ddaf15a",
+      "23": "873403a55a1a91fa0afb6a6393d4991f9f89849f808a8fe189bac5c1f6aea8d5",
+      "31": "20f98459b7676c32670c5bf5b6d6e2f65c086742db6bc5b99c62739145d5f0bd"
+    },
+    "healthcare": {
+      "7": "8dc4f8f515dff1617ae4c4976b87326509da0b458ede4107c67246148feb3476",
+      "11": "89749d605dd343edefa789682d368065750b98a4ad54eb9c24843aec90fe4d05",
+      "19": "5ac0bc84969301e71df51638c8bec2011ff5d4331f8d97f782837d672d3a94c1",
+      "23": "1dfb6e1660e8d92ea56d4bb6afcc16c263ac073bb7ca658b48f12c5fa6356ef4",
+      "31": "6af535cd8558c75a7e578d65af614295f976b5f6cb9fb6068762bf0733d4b368"
+    },
+    "large-enterprise": {
+      "7": "90cbb4c16d96aa30f9d44548decfcde4553acaf9cc0731a2b37ee02fc4c36aae",
+      "11": "22d56b2e5d875b03433455b7cc2faa8b00084774173ff4304cbd93722080a47e",
+      "19": "f56340b2cc669b42c7c39bf1e87e3e6727f7bae9aeb08b7d4625a5fa07792d8c",
+      "23": "836114b999d2329e32c38f649ae6e635b61db4a25ca56d0868eb6856ef58171c",
+      "31": "d0067b56e48b1c2784d4629ef630c52d02ee043158a0cb514f306a3b31b47903"
+    },
+    "manufacturing": {
+      "7": "7a6443e8247d65892c452377b2b69f8dbb53e9ce3116a96f3458ba3cd8ba161c",
+      "11": "36cd0edfa777bbfe75b367613c64319f40040e77ed04c844c5d7f787e33561dc",
+      "19": "537cb819d7a6fb536fbd52aa19635288d95d661dacbd062411ba2074437d7720",
+      "23": "a46558f78da2b0bf3314c12334f68b74763343482e60427124b64162536cff30",
+      "31": "9a9667a33b138f84410067cf180f29e67c68ad5c437d75f3d70c4b30d8df23d5"
+    },
+    "small-office": {
+      "7": "1a6b666a2db66ac892de07feab1a10713ec86de97f24be6331e11e3da7de078d",
+      "11": "49ecb734928866e945cf6d468f6ccdfcc87506c0048cd9efc436370d10bd3be5",
+      "19": "c07cf04db498d555a5661e74a30b9fbb94f3116db3f0e2fe4147f94fe649feaa",
+      "23": "04864eed8573a75367b1ced99eace05afba0e896747d06e01f98cf33ee46bc9c",
+      "31": "41fcc0512a213fab2fda0237e0b967f6493d222f62adc1baa6a30fbb90146ebf"
+    },
+    "university": {
+      "7": "16059227c8054f0b0b7b941216694174e6aa51572481437bfcac589eb820cf10",
+      "11": "61baf7b5d35ab14cbafb32e2c1dbbb1ca82547935fec7ffa24317b4d0e0da853",
+      "19": "bcab3f3d4c0440e251e704195cda5ca1abf5049348dadb313cb5cefb918a25a0",
+      "23": "abedf1e47ff9bc3a1bce2a4da27e6f2d8c43d5cc634a60db46667e4f0edab733",
+      "31": "cc052178d8c0f7c9064b3e8cb101e706c9d0d477447ec7c98d1bfada2e2b2b9a"
+    },
+    "vulnerable-lab": {
+      "7": "7cbac4ff5de3acc235fc9b5544ab7a604018c53fb769e17b20ff33a677240689",
+      "11": "7043c8203a0aca4cae3fc11e216d0f88ca8f19d2e4aa22001c5a570c4974b402",
+      "19": "0e3c5b00095fe29fcd9298ecc5a2caac5d52a7d29375b47fc15ab0e771447335",
+      "23": "d0c6b98af48429c7d13608ed8e6e992957a3bf418dcc6852f7b96647e0398ca5",
+      "31": "30cb22cf3af3e62e5292cc47336011ae34acf0085436eedce174a2eb4e492ec7"
+    }
+  },
+  "pydantic": "2.14.3",
+  "python": "3.11.15"
+}

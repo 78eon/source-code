@@ -25,7 +25,9 @@ def generate(spec: SimulationSpec, catalogue=None):
 
         return generate_v2(spec, catalogue)
     if spec.generator_version == "v3":
-        raise ValueError("Engineering generator v3 with control model v3 is reserved and not implemented")
+        from .topology_v3 import generate_with_metadata
+
+        return generate_with_metadata(spec, catalogue)[:3]
     if spec.generator_version != "v1":
         raise ValueError("Generation unavailable for this version")
     return generate_v1(spec, catalogue)

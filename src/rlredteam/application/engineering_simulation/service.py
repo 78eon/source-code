@@ -36,6 +36,10 @@ class SimulationService:
                 base = build_base(spec, catalogue)
                 topology, assignments, catalogue_hash = apply_overlays(spec, base)
                 generation = generation_metadata(spec, base, topology)
+            elif spec.generator_version == "v3":
+                from .topology_v3 import generate_with_metadata
+
+                topology, assignments, catalogue_hash, generation = generate_with_metadata(spec, catalogue)
             else:
                 topology, assignments, catalogue_hash = generate(spec, catalogue)
             identifier = "engineering-" + uuid.uuid4().hex
@@ -129,7 +133,7 @@ class SimulationService:
                 topology_sha256=record["topology_sha256"],
                 catalogue_snapshot_sha256=record["catalogue_snapshot_sha256"],
             )
-            if spec.generator_version == "v2":
+            if spec.generator_version in {"v2", "v3"}:
                 result["generation"] = record["generation"]
             result = json.loads(json.dumps(result))
             self.repository.save(identifier, "result", result)

@@ -71,3 +71,14 @@ def test_service_created_spec_preserves_original_numeric_provenance():
         assert raw[section][key] == normalized[section][key]
     assert digest(raw) == record["specification_sha256"]
     assert digest(normalized) != record["specification_sha256"]
+
+
+def test_reserved_v3_service_creation_fails_without_saving(tmp_path):
+    document = fixture_record("legacy")["specification"]
+    spec = SimulationSpec.model_validate(
+        document | {"generator_version": "v3", "control_model_version": "v3"}
+    )
+    service = SimulationService(tmp_path / "engineering-simulations")
+    with pytest.raises(ValueError, match="v3.*reserved and not implemented"):
+        service.create(spec)
+    assert service.list()["items"] == []

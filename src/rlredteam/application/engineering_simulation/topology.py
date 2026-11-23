@@ -24,6 +24,8 @@ def generate(spec: SimulationSpec, catalogue=None):
         from .topology_v2 import generate_v2
 
         return generate_v2(spec, catalogue)
+    if spec.generator_version != "v1":
+        raise ValueError("Generation unavailable for this version")
     return generate_v1(spec, catalogue)
 
 

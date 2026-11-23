@@ -1,0 +1,1245 @@
+{
+  "early": {
+    "era": "early",
+    "external_inputs": [],
+    "pydantic_version": "2.14.3",
+    "python_version": "3.11.15",
+    "record": {
+      "catalogue_records": [],
+      "catalogue_snapshot_sha256": null,
+      "created_at": "2026-11-23T08:33:51.029033+00:00",
+      "decision_engine": "Engineering V2 Reasoner / masked heuristic",
+      "disclaimer": "SIMULATED SECURITY ASSESSMENT \u2014 NOT A LIVE PENETRATION TEST",
+      "evidence_class": "engineering_simulation",
+      "example_provenance": null,
+      "generation": {
+        "base_topology_sha256": "bfdfe9031f199a6adfc2b1f31c3189c2f95d1789ac7346ca7b9e2c0cccfb512e",
+        "connectivity_basis": "Configured synthetic candidate links restricted by control overlays",
+        "control_overlays": {
+          "endpoint_protection": false,
+          "firewall_segmentation": true,
+          "mfa": false,
+          "monitoring": true,
+          "patch_coverage": 0,
+          "restricted_administration": false,
+          "service_hardening": false
+        },
+        "generator_version": "v2",
+        "monitoring_effect": "Descriptive only; detection is not synthesized",
+        "segmentation_policy": "strict"
+      },
+      "policy_checkpoint_sha256": null,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "ppo_compatibility": "Not evaluated",
+      "research_status": "not_registered",
+      "seed": 7,
+      "simulation_id": "engineering-8855ddb5d90f4d829e32f985e96fccdb",
+      "specification": {
+        "action_masking": true,
+        "analyst_notes": "",
+        "controls": {
+          "endpoint_protection": false,
+          "firewall_segmentation": true,
+          "mfa": false,
+          "monitoring": true,
+          "patch_coverage": 0,
+          "restricted_administration": false,
+          "service_hardening": false
+        },
+        "critical_asset_label": null,
+        "description": "",
+        "devices": [
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 0
+          },
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 1
+          }
+        ],
+        "dmz": false,
+        "episodes": 1,
+        "example_origin": null,
+        "generator_version": "v2",
+        "hosts": 2,
+        "identity_roles": [
+          "standard user"
+        ],
+        "max_steps": 100,
+        "name": "Engineering compatibility fixture",
+        "objective": "establish simulated access",
+        "organisation_type": "generic enterprise",
+        "partial_observability": true,
+        "policy_id": "engineering-observation-heuristic-v1",
+        "reward_profile": "engineering-exclusive-v1",
+        "scenario_label": "engineering demonstration",
+        "seed": 7,
+        "segmentation": "strict",
+        "services": [
+          {
+            "accessibility": "subnet",
+            "authentication_required": true,
+            "device_group": null,
+            "importance": "medium",
+            "name": "test service",
+            "port": 443,
+            "version": "synthetic-1"
+          }
+        ],
+        "subnets": [
+          {
+            "label": "A",
+            "role": "internal",
+            "size": 1
+          },
+          {
+            "label": "B",
+            "role": "internal",
+            "size": 1
+          }
+        ],
+        "target_group": 0,
+        "vulnerabilities": {
+          "access": "remote",
+          "catalogue_ids": [],
+          "cvss_max": 10,
+          "cvss_min": 0,
+          "mode": "automatic_synthetic",
+          "per_host": 1,
+          "privilege": "user",
+          "risk_profile": "medium",
+          "service_index": 0
+        }
+      },
+      "specification_sha256": "827ef36936cc0adc55b6eb7846d63dde700cc1aea8cf961a0e8985ec2321a911",
+      "topology": {
+        "crown_jewels": [
+          "objective-host-1"
+        ],
+        "edges": [
+          {
+            "attributes": {},
+            "source": "container-host-1",
+            "target": "objective-host-1",
+            "type": "contains"
+          },
+          {
+            "attributes": {},
+            "source": "entry",
+            "target": "segment-0",
+            "type": "connects"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "container-host-1",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "host-1-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "identity-0",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "segment-0",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "host-2-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "identity-1",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "segment-1",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "identity-0",
+            "target": "container-host-1",
+            "type": "has_access"
+          }
+        ],
+        "entry_points": [
+          "entry"
+        ],
+        "name": "Engineering compatibility fixture",
+        "nodes": [
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "container-host-1",
+            "name": "Synthetic target container on host-1",
+            "type": "database"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "entry",
+            "name": "Synthetic initial foothold",
+            "type": "entry_point"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 0,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 1,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-0",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-1",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "objective": "establish simulated access"
+            },
+            "id": "objective-host-1",
+            "name": "Synthetic objective on host-1",
+            "type": "asset"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-0",
+            "name": "A",
+            "type": "network_segment"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-1",
+            "name": "B",
+            "type": "network_segment"
+          }
+        ],
+        "vulnerabilities": [
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 1.5,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "container-host-1",
+            "id": "SYN-host-1-0",
+            "privilege": "user",
+            "target": "host-1-service-0"
+          },
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 0.7,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "host-2",
+            "id": "SYN-host-2-0",
+            "privilege": "user",
+            "target": "host-2-service-0"
+          }
+        ]
+      },
+      "topology_sha256": "e0fc24cdab15e8dfbb6ae15cf75c387266cfa5291168ebd9db282aa739fae2e0",
+      "vulnerability_assignments": [
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 1.5,
+          "cwe": null,
+          "host": "host-1",
+          "id": "SYN-host-1-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-1-service-0",
+          "target": "host-1-service-0"
+        },
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 0.7,
+          "cwe": null,
+          "host": "host-2",
+          "id": "SYN-host-2-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-2-service-0",
+          "target": "host-2-service-0"
+        }
+      ]
+    },
+    "seed": 7,
+    "service_call": "SimulationService(Path(tempfile.mkdtemp()) / 'engineering-simulations').create(SimulationSpec.model_validate(specification_used))",
+    "source_commit_sha": "5ac62e08baea69d353d6033e0ae41f54a65268df",
+    "specification_used": {
+      "devices": [
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 0
+        },
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 1
+        }
+      ],
+      "generator_version": "v2",
+      "hosts": 2,
+      "name": "Engineering compatibility fixture",
+      "seed": 7,
+      "segmentation": "strict",
+      "services": [
+        {
+          "name": "test service",
+          "port": 443
+        }
+      ],
+      "subnets": [
+        {
+          "label": "A",
+          "size": 1
+        },
+        {
+          "label": "B",
+          "size": 1
+        }
+      ]
+    }
+  },
+  "firewall": {
+    "era": "firewall",
+    "external_inputs": [],
+    "pydantic_version": "2.14.3",
+    "python_version": "3.11.15",
+    "record": {
+      "catalogue_records": [],
+      "catalogue_snapshot_sha256": null,
+      "created_at": "2026-11-23T08:33:52.492065+00:00",
+      "decision_engine": "Engineering V2 Reasoner / masked heuristic",
+      "disclaimer": "SIMULATED SECURITY ASSESSMENT \u2014 NOT A LIVE PENETRATION TEST",
+      "evidence_class": "engineering_simulation",
+      "example_provenance": null,
+      "generation": {
+        "base_topology_sha256": "bfdfe9031f199a6adfc2b1f31c3189c2f95d1789ac7346ca7b9e2c0cccfb512e",
+        "connectivity_basis": "Configured synthetic candidate links restricted by control overlays",
+        "control_model_version": "v2",
+        "control_overlays": {
+          "endpoint_protection": false,
+          "firewall_segmentation": true,
+          "mfa": false,
+          "monitoring": true,
+          "patch_coverage": 0,
+          "restricted_administration": false,
+          "service_hardening": false
+        },
+        "firewall_denials": [
+          {
+            "control": "firewall_segmentation",
+            "control_model_version": "v2",
+            "destination_entity": "host-2",
+            "destination_zone": "B",
+            "effect": "blocked_reachability",
+            "reason": "cross_zone_policy",
+            "relationship": "pivots_to",
+            "source_entity": "host-1",
+            "source_zone": "A"
+          },
+          {
+            "control": "firewall_segmentation",
+            "control_model_version": "v2",
+            "destination_entity": "host-1",
+            "destination_zone": "A",
+            "effect": "blocked_reachability",
+            "reason": "cross_zone_policy",
+            "relationship": "pivots_to",
+            "source_entity": "host-2",
+            "source_zone": "B"
+          }
+        ],
+        "generator_version": "v2",
+        "monitoring_effect": "Descriptive only; detection is not synthesized",
+        "segmentation_policy": "strict"
+      },
+      "policy_checkpoint_sha256": null,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "ppo_compatibility": "Not evaluated",
+      "research_status": "not_registered",
+      "seed": 7,
+      "simulation_id": "engineering-eb75954c907c499aa26c702fef9afa48",
+      "specification": {
+        "action_masking": true,
+        "analyst_notes": "",
+        "controls": {
+          "endpoint_protection": false,
+          "firewall_segmentation": true,
+          "mfa": false,
+          "monitoring": true,
+          "patch_coverage": 0,
+          "restricted_administration": false,
+          "service_hardening": false
+        },
+        "critical_asset_label": null,
+        "description": "",
+        "devices": [
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 0
+          },
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 1
+          }
+        ],
+        "dmz": false,
+        "episodes": 1,
+        "example_origin": null,
+        "generator_version": "v2",
+        "hosts": 2,
+        "identity_roles": [
+          "standard user"
+        ],
+        "max_steps": 100,
+        "name": "Engineering compatibility fixture",
+        "objective": "establish simulated access",
+        "organisation_type": "generic enterprise",
+        "partial_observability": true,
+        "policy_id": "engineering-observation-heuristic-v1",
+        "reward_profile": "engineering-exclusive-v1",
+        "scenario_label": "engineering demonstration",
+        "seed": 7,
+        "segmentation": "strict",
+        "services": [
+          {
+            "accessibility": "subnet",
+            "authentication_required": true,
+            "device_group": null,
+            "importance": "medium",
+            "name": "test service",
+            "port": 443,
+            "version": "synthetic-1"
+          }
+        ],
+        "subnets": [
+          {
+            "label": "A",
+            "role": "internal",
+            "size": 1
+          },
+          {
+            "label": "B",
+            "role": "internal",
+            "size": 1
+          }
+        ],
+        "target_group": 0,
+        "vulnerabilities": {
+          "access": "remote",
+          "catalogue_ids": [],
+          "cvss_max": 10,
+          "cvss_min": 0,
+          "mode": "automatic_synthetic",
+          "per_host": 1,
+          "privilege": "user",
+          "risk_profile": "medium",
+          "service_index": 0
+        }
+      },
+      "specification_sha256": "827ef36936cc0adc55b6eb7846d63dde700cc1aea8cf961a0e8985ec2321a911",
+      "topology": {
+        "crown_jewels": [
+          "objective-host-1"
+        ],
+        "edges": [
+          {
+            "attributes": {},
+            "source": "container-host-1",
+            "target": "objective-host-1",
+            "type": "contains"
+          },
+          {
+            "attributes": {},
+            "source": "entry",
+            "target": "segment-0",
+            "type": "connects"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "container-host-1",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "host-1-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "identity-0",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "segment-0",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "host-2-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "identity-1",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "segment-1",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "identity-0",
+            "target": "container-host-1",
+            "type": "has_access"
+          }
+        ],
+        "entry_points": [
+          "entry"
+        ],
+        "name": "Engineering compatibility fixture",
+        "nodes": [
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "container-host-1",
+            "name": "Synthetic target container on host-1",
+            "type": "database"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "entry",
+            "name": "Synthetic initial foothold",
+            "type": "entry_point"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 0,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 1,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-0",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-1",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "objective": "establish simulated access"
+            },
+            "id": "objective-host-1",
+            "name": "Synthetic objective on host-1",
+            "type": "asset"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-0",
+            "name": "A",
+            "type": "network_segment"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-1",
+            "name": "B",
+            "type": "network_segment"
+          }
+        ],
+        "vulnerabilities": [
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 1.5,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "container-host-1",
+            "id": "SYN-host-1-0",
+            "privilege": "user",
+            "target": "host-1-service-0"
+          },
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 0.7,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "host-2",
+            "id": "SYN-host-2-0",
+            "privilege": "user",
+            "target": "host-2-service-0"
+          }
+        ]
+      },
+      "topology_sha256": "e0fc24cdab15e8dfbb6ae15cf75c387266cfa5291168ebd9db282aa739fae2e0",
+      "vulnerability_assignments": [
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 1.5,
+          "cwe": null,
+          "host": "host-1",
+          "id": "SYN-host-1-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-1-service-0",
+          "target": "host-1-service-0"
+        },
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 0.7,
+          "cwe": null,
+          "host": "host-2",
+          "id": "SYN-host-2-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-2-service-0",
+          "target": "host-2-service-0"
+        }
+      ]
+    },
+    "seed": 7,
+    "service_call": "SimulationService(Path(tempfile.mkdtemp()) / 'engineering-simulations').create(SimulationSpec.model_validate(specification_used))",
+    "source_commit_sha": "3186ac04787285a0bbbe538ff84c42ffddbd1752",
+    "specification_used": {
+      "devices": [
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 0
+        },
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 1
+        }
+      ],
+      "generator_version": "v2",
+      "hosts": 2,
+      "name": "Engineering compatibility fixture",
+      "seed": 7,
+      "segmentation": "strict",
+      "services": [
+        {
+          "name": "test service",
+          "port": 443
+        }
+      ],
+      "subnets": [
+        {
+          "label": "A",
+          "size": 1
+        },
+        {
+          "label": "B",
+          "size": 1
+        }
+      ]
+    }
+  },
+  "legacy": {
+    "era": "legacy",
+    "external_inputs": [],
+    "pydantic_version": "2.14.3",
+    "python_version": "3.11.15",
+    "record": {
+      "catalogue_records": [],
+      "catalogue_snapshot_sha256": null,
+      "created_at": "2026-11-23T08:33:49.463135+00:00",
+      "decision_engine": "Engineering V2 Reasoner / masked heuristic",
+      "disclaimer": "SIMULATED SECURITY ASSESSMENT \u2014 NOT A LIVE PENETRATION TEST",
+      "evidence_class": "engineering_simulation",
+      "example_provenance": null,
+      "policy_checkpoint_sha256": null,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "ppo_compatibility": "Not evaluated",
+      "research_status": "not_registered",
+      "seed": 7,
+      "simulation_id": "engineering-53471a1109434b67aba94d9853d471c4",
+      "specification": {
+        "action_masking": true,
+        "analyst_notes": "",
+        "controls": {
+          "endpoint_protection": false,
+          "firewall_segmentation": true,
+          "mfa": false,
+          "monitoring": true,
+          "patch_coverage": 0,
+          "restricted_administration": false,
+          "service_hardening": false
+        },
+        "critical_asset_label": null,
+        "description": "",
+        "devices": [
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 0
+          },
+          {
+            "category": "test host",
+            "count": 1,
+            "criticality": "medium",
+            "crown_jewel": false,
+            "internet_exposed": false,
+            "os_family": "Linux",
+            "os_version": "synthetic-1",
+            "role": "synthetic host",
+            "subnet": 1
+          }
+        ],
+        "dmz": false,
+        "episodes": 1,
+        "example_origin": null,
+        "hosts": 2,
+        "identity_roles": [
+          "standard user"
+        ],
+        "max_steps": 100,
+        "name": "Engineering compatibility fixture",
+        "objective": "establish simulated access",
+        "organisation_type": "generic enterprise",
+        "partial_observability": true,
+        "policy_id": "engineering-observation-heuristic-v1",
+        "reward_profile": "engineering-exclusive-v1",
+        "scenario_label": "engineering demonstration",
+        "seed": 7,
+        "segmentation": "strict",
+        "services": [
+          {
+            "accessibility": "subnet",
+            "authentication_required": true,
+            "device_group": null,
+            "importance": "medium",
+            "name": "test service",
+            "port": 443,
+            "version": "synthetic-1"
+          }
+        ],
+        "subnets": [
+          {
+            "label": "A",
+            "role": "internal",
+            "size": 1
+          },
+          {
+            "label": "B",
+            "role": "internal",
+            "size": 1
+          }
+        ],
+        "target_group": 0,
+        "vulnerabilities": {
+          "access": "remote",
+          "catalogue_ids": [],
+          "cvss_max": 10,
+          "cvss_min": 0,
+          "mode": "automatic_synthetic",
+          "per_host": 1,
+          "privilege": "user",
+          "risk_profile": "medium",
+          "service_index": 0
+        }
+      },
+      "specification_sha256": "1a95b68a4f9e7351e311c7da87e010a11bb4ff2b8cce8c689aed75857e0f3ef4",
+      "topology": {
+        "crown_jewels": [
+          "objective-host-1"
+        ],
+        "edges": [
+          {
+            "attributes": {},
+            "source": "container-host-1",
+            "target": "objective-host-1",
+            "type": "contains"
+          },
+          {
+            "attributes": {},
+            "source": "entry",
+            "target": "segment-0",
+            "type": "connects"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "container-host-1",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "host-1-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "identity-0",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-1",
+            "target": "segment-0",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "host-2-service-0",
+            "type": "hosts"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "identity-1",
+            "type": "yields_credential"
+          },
+          {
+            "attributes": {},
+            "source": "host-2",
+            "target": "segment-1",
+            "type": "located_in"
+          },
+          {
+            "attributes": {},
+            "source": "identity-0",
+            "target": "container-host-1",
+            "type": "has_access"
+          }
+        ],
+        "entry_points": [
+          "entry"
+        ],
+        "name": "Engineering compatibility fixture",
+        "nodes": [
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "container-host-1",
+            "name": "Synthetic target container on host-1",
+            "type": "database"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "entry",
+            "name": "Synthetic initial foothold",
+            "type": "entry_point"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 0,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-1-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "category": "test host",
+              "criticality": "medium",
+              "internet_exposed": false,
+              "os": "Linux",
+              "role": "synthetic host",
+              "subnet": 1,
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2",
+            "name": "test host 1",
+            "type": "host"
+          },
+          {
+            "attributes": {
+              "accessibility": "subnet",
+              "authentication_required": true,
+              "importance": "medium",
+              "port": 443,
+              "product": "synthetic-test service",
+              "synthetic": true,
+              "version": "synthetic-1"
+            },
+            "id": "host-2-service-0",
+            "name": "test service",
+            "type": "service"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-0",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "synthetic": true
+            },
+            "id": "identity-1",
+            "name": "standard user",
+            "type": "identity"
+          },
+          {
+            "attributes": {
+              "objective": "establish simulated access"
+            },
+            "id": "objective-host-1",
+            "name": "Synthetic objective on host-1",
+            "type": "asset"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-0",
+            "name": "A",
+            "type": "network_segment"
+          },
+          {
+            "attributes": {
+              "role": "internal",
+              "synthetic": true
+            },
+            "id": "segment-1",
+            "name": "B",
+            "type": "network_segment"
+          }
+        ],
+        "vulnerabilities": [
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 1.5,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "container-host-1",
+            "id": "SYN-host-1-0",
+            "privilege": "user",
+            "target": "host-1-service-0"
+          },
+          {
+            "affected_product": "synthetic-test service",
+            "affected_versions": [
+              "synthetic-1"
+            ],
+            "cvss": 0.7,
+            "description": "Explicit synthetic transition; CVE annotations are metadata context only",
+            "exploit_probability": 0.6,
+            "grants_access_to": "host-2",
+            "id": "SYN-host-2-0",
+            "privilege": "user",
+            "target": "host-2-service-0"
+          }
+        ]
+      },
+      "topology_sha256": "e0fc24cdab15e8dfbb6ae15cf75c387266cfa5291168ebd9db282aa739fae2e0",
+      "vulnerability_assignments": [
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 1.5,
+          "cwe": null,
+          "host": "host-1",
+          "id": "SYN-host-1-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-1-service-0",
+          "target": "host-1-service-0"
+        },
+        {
+          "applicability": "SIMULATOR_RULE_ONLY; real-world applicability not established",
+          "cve_id": null,
+          "cvss": 0.7,
+          "cwe": null,
+          "host": "host-2",
+          "id": "SYN-host-2-0",
+          "reference": null,
+          "score_source": "synthetic_configuration",
+          "service": "host-2-service-0",
+          "target": "host-2-service-0"
+        }
+      ]
+    },
+    "seed": 7,
+    "service_call": "SimulationService(Path(tempfile.mkdtemp()) / 'engineering-simulations').create(SimulationSpec.model_validate(specification_used))",
+    "source_commit_sha": "5126a6d30270146643aba40cf4443d98c30355fb",
+    "specification_used": {
+      "devices": [
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 0
+        },
+        {
+          "category": "test host",
+          "count": 1,
+          "subnet": 1
+        }
+      ],
+      "hosts": 2,
+      "name": "Engineering compatibility fixture",
+      "seed": 7,
+      "segmentation": "strict",
+      "services": [
+        {
+          "name": "test service",
+          "port": 443
+        }
+      ],
+      "subnets": [
+        {
+          "label": "A",
+          "size": 1
+        },
+        {
+          "label": "B",
+          "size": 1
+        }
+      ]
+    }
+  }
+}

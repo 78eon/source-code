@@ -92,6 +92,17 @@ class SimulationService:
             or digest(record["topology"]) != record["topology_sha256"]
         ):
             raise ValueError("Simulation provenance mismatch")
+        from .models import version_class
+
+        document = record["specification"]
+        metadata = record.get("generation", {})
+        generator = document.get("generator_version")
+        if metadata.get("generator_version") != generator:
+            raise ValueError("Inconsistent saved generator version")
+        control = metadata.get("control_model_version")
+        if "control_model_version" in document and document["control_model_version"] != control:
+            raise ValueError("Inconsistent saved control model version")
+        version_class(generator, control)
         return record
 
     def run(self, identifier):

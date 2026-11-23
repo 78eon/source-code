@@ -28,7 +28,7 @@ def build_base(spec, catalogue=None):
 
 def generate_with_metadata(spec, catalogue=None):
     if spec.controls.mfa:
-        raise ValueError("MFA overlay not implemented for v3 until P2")
+        raise ValueError("MFA is descriptive only in engineering v3; no causal MFA overlay is available.")
     base = build_base(spec, catalogue)
     effective, assignments, catalogue_hash = topology_v2.apply_overlays(spec, base)
     metadata = topology_v2.generation_metadata(spec, base, effective)

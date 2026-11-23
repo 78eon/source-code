@@ -99,6 +99,7 @@ def test_v3_with_mfa_fails_without_saving(tmp_path):
         "controls": document["controls"] | {"mfa": True},
     })
     service = SimulationService(tmp_path / "engineering-simulations")
-    with pytest.raises(ValueError, match="MFA overlay not implemented for v3"):
+    with pytest.raises(ValueError) as error:
         service.create(spec)
+    assert str(error.value) == "MFA is descriptive only in engineering v3; no causal MFA overlay is available."
     assert service.list()["items"] == []

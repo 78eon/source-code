@@ -6,6 +6,7 @@ from dataclasses import replace
 from rlredteam.enterprise.model import EnterpriseNode, NodeType
 
 from . import topology_v2
+from .probability_v3 import MODEL, apply_base_probabilities
 
 
 def build_base(spec, catalogue=None):
@@ -21,6 +22,7 @@ def build_base(spec, catalogue=None):
         topology.nodes[identifier] = EnterpriseNode(
             identifier, kind, label, {"synthetic": True, "inert_role": role}
         )
+    apply_base_probabilities(spec.seed, topology)
     topology.validate()
     encoded = json.dumps(topology.to_dict(), sort_keys=True, separators=(",", ":")).encode()
     return replace(base, topology_json=encoded)
@@ -32,7 +34,15 @@ def generate_with_metadata(spec, catalogue=None):
     base = build_base(spec, catalogue)
     effective, assignments, catalogue_hash = topology_v2.apply_overlays(spec, base)
     metadata = topology_v2.generation_metadata(spec, base, effective)
-    metadata.update(generator_version="v3", control_model_version="v3")
+    metadata.update(
+        generator_version="v3",
+        control_model_version="v3",
+        exploit_probability_model=MODEL,
+        base_exploit_probabilities={
+            identifier: vulnerability.exploit_probability
+            for identifier, vulnerability in base.materialize().vulnerabilities.items()
+        },
+    )
     for denial in metadata["firewall_denials"]:
         denial["control_model_version"] = "v3"
     return effective, assignments, catalogue_hash, metadata

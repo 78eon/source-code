@@ -19,6 +19,14 @@ def without_placeholders(document):
     return document | {"nodes": [n for n in document["nodes"] if n["id"] not in INERT]}
 
 
+def without_probabilities(document):
+    # P4a changes exactly this declared v3 field; retain all other comparisons.
+    return document | {"vulnerabilities": [
+        {key: value for key, value in v.items() if key != "exploit_probability"}
+        for v in document["vulnerabilities"]
+    ]}
+
+
 def check_masks(topology):
     env = EnterpriseCyberEnv(topology, max_nodes=len(topology.nodes),
                              max_vulnerabilities=max(1, len(topology.vulnerabilities)))
@@ -55,7 +63,7 @@ def test_inert_generation_and_control_matrix(preset, seed):
     base = topology_v3.build_base(spec)
     raw = json.loads(base.topology_json)
     assert base.topology_sha256 == GOLDEN["presets"][preset][str(seed)]
-    assert json.dumps(without_placeholders(raw), sort_keys=True, separators=(",", ":")).encode() == v2.topology_json
+    assert without_probabilities(without_placeholders(raw)) == without_probabilities(json.loads(v2.topology_json))
     assert base.assignments_json == v2.assignments_json
     assert base.catalogue_snapshot_sha256 == v2.catalogue_snapshot_sha256
     extra = {n["id"]: n for n in raw["nodes"] if n["id"] in INERT}
@@ -83,7 +91,7 @@ def test_inert_generation_and_control_matrix(preset, seed):
         old, expected_assignments, expected_catalogue = topology_v2.apply_overlays(variant, v2)
         generated = topology_v3.generate_with_metadata(variant)
         new, assignments, catalogue, metadata = generated
-        assert without_placeholders(new.to_dict()) == old.to_dict()
+        assert without_probabilities(without_placeholders(new.to_dict())) == without_probabilities(old.to_dict())
         assert len(new.nodes) == len(old.nodes) + 2
         assert len(new.vulnerabilities) == len(old.vulnerabilities)
         assert assignments == expected_assignments and catalogue == expected_catalogue

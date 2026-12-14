@@ -1,0 +1,203 @@
+{
+  "environment_episode_seed": 19001,
+  "execution_authorized": false,
+  "exploratory_convergence": {
+    "absolute_floors": [
+      0.0,
+      2.5,
+      5.0,
+      10.0
+    ],
+    "all_cells_reported": true,
+    "completed_episodes_only": true,
+    "early_episode_count": 100,
+    "existing_validation_known": true,
+    "grid_cells": 28,
+    "late_episode_count": 300,
+    "registered_cell": {
+      "absolute_floor": 5.0,
+      "relative_fraction": 0.1
+    },
+    "relative_fractions": [
+      0.0,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.15,
+      0.2
+    ],
+    "role": "retrospective exploratory robustness only; no new registered pass criterion",
+    "rule": "last300_mean-first100_mean >= max(absolute_floor,relative_fraction*abs(first100_mean))",
+    "stability_and_collapse": "registered definitions unchanged",
+    "status": "DEFINED_NOT_CALCULATED",
+    "training_only": true
+  },
+  "files": {
+    "selectors": {
+      "path": "scripts/supplementary_baseline_selectors_v1.py",
+      "sha256": "a79fc6f5b14c788472c98219f0e9b7dca303a602b38f1621838ed239ad907273"
+    },
+    "stress_config": {
+      "path": "docs/dissertation/proposals/stress70_topology.yaml",
+      "sha256": "bee5273469b2ea138aecdef4995122872d4f6c130b374fe56ec5f35432c0f11f"
+    },
+    "stress_freshness": {
+      "path": "docs/dissertation/proposals/STRESS_SEED_FRESHNESS_v2.json",
+      "sha256": "c44da69332404061bd150e6430f9fba4363885ab401f9582002fb9cd1fdc2960"
+    }
+  },
+  "greedy": {
+    "inputs": [
+      "observation",
+      "action_mask"
+    ],
+    "priority": [
+      "access_asset",
+      "exploit",
+      "obtain_credential",
+      "authenticate",
+      "pivot",
+      "discover_network",
+      "enumerate_host",
+      "enumerate_service",
+      "enumerate_application",
+      "assess_vulnerability",
+      "escalate_privilege"
+    ],
+    "replications_per_topology": 1,
+    "stochastic": false,
+    "tie_break": "smallest admissible opaque slot"
+  },
+  "interface": {
+    "action_slots": 968,
+    "max_nodes": 96,
+    "max_steps": 200,
+    "max_vulnerabilities": 8,
+    "observation_dtype": "float32",
+    "observation_shape": [
+      11809
+    ]
+  },
+  "operational_limits": {
+    "automatic_retries": 0,
+    "reserved_bytes": 5000000000,
+    "seconds_per_arm": 259200,
+    "seconds_per_episode": 1200,
+    "status": "PROPOSED_REQUIRES_OPERATOR_APPROVAL_AND_HARNESS_ENFORCEMENT"
+  },
+  "original_protocol_sha256": "f78fa879b20d4552893177a55f7750db09dc32a7b5678f3a6d9808422a4d96ac",
+  "planned_episodes": {
+    "X70": 200,
+    "greedy": 20,
+    "random": 200,
+    "registered_PPO_once": 200,
+    "supplementary_only": 420
+  },
+  "random_case_seed": {
+    "digest": "SHA256",
+    "integer": "first eight digest bytes, unsigned big-endian",
+    "json_separators": [
+      ",",
+      ":"
+    ],
+    "namespace": "rlredteam-supplementary-random-v1",
+    "ordered_json_tuple": [
+      "namespace",
+      "replica_seed",
+      "topology_seed",
+      "evaluation_seed"
+    ]
+  },
+  "random_replica_seeds": [
+    200000,
+    200001,
+    200002,
+    200003,
+    200004,
+    200005,
+    200006,
+    200007,
+    200008,
+    200009
+  ],
+  "registered_benchmark_declaration": {
+    "count": 20,
+    "execution_prohibited_during_preparation": true,
+    "first": 16001,
+    "last": 16020
+  },
+  "required_gates": [
+    "operator protocol/SAP review",
+    "Git preservation with real commit and checksums before any held-out outcome access",
+    "independently anchored immutable inputs",
+    "reviewed operational persistence deployment",
+    "explicit registered one-shot approval",
+    "matched baseline/stress harness implementation and contract tests",
+    "stress metadata freshness",
+    "runtime and filesystem/backup validation"
+  ],
+  "schema": "rlredteam-supplementary-final-v2",
+  "scientific_commit": "e4f39c08d350bf33d6b187068366aca539884786",
+  "statistics": {
+    "bootstrap_replicates": 20000,
+    "confidence": 0.95,
+    "hypothesis_testing": "none; pointwise estimation only",
+    "learned_indices_reused_across_contrasts": true,
+    "quantile_method": "linear",
+    "random_unit": "decision-RNG replica; independent of trained-policy replication",
+    "registered_bootstrap_seed": 73001,
+    "rng_order": [
+      "learned_indices",
+      "random_indices"
+    ],
+    "supplementary_bootstrap_seed": 83001,
+    "unit": "whole trained-policy vector conditional on fixed topology benchmark"
+  },
+  "status": "FINALIZED_FOR_OPERATOR_REVIEW_NOT_REGISTERED",
+  "storage": {
+    "arms": [
+      "random",
+      "greedy",
+      "X70"
+    ],
+    "existing_namespace": "abort; never overwrite or resume",
+    "registered": "/home/god/.local/state/security-rl-research/heldout/onprem-generalisation-registered-v1/one-pass-v1",
+    "supplementary_parent": "/home/god/.local/state/security-rl-research/supplementary/final-v2"
+  },
+  "stress_freshness": "PASS_BOUNDED_SCOPE_OPERATOR_ATTESTATION_OF_UNLISTED_STORES_REQUIRED",
+  "stress_topology_ids": [
+    300001,
+    300002,
+    300003,
+    300004,
+    300005,
+    300006,
+    300007,
+    300008,
+    300009,
+    300010,
+    300011,
+    300012,
+    300013,
+    300014,
+    300015,
+    300016,
+    300017,
+    300018,
+    300019,
+    300020
+  ],
+  "training_policy_ids": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ]
+}

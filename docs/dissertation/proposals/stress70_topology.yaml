@@ -1,0 +1,14 @@
+onprem_topology:
+  max_application_hops: 5
+  max_decoy_services: 8
+  max_hosts: 70
+  max_nodes: 96
+  max_pivots: 5
+  max_segments: 5
+  max_steps: 200
+  max_vulnerabilities: 8
+  min_application_hops: 5
+  min_decoy_services: 8
+  min_hosts: 70
+  min_pivots: 5
+  min_segments: 5

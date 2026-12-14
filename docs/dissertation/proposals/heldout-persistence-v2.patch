@@ -1,0 +1,1017 @@
+--- /dev/null
++++ b/scripts/heldout_evidence_store.py
+@@ -0,0 +1,288 @@
++"""POSIX evidence persistence; no simulator, policy or research metric imports.
++
++An intent is durable before inference. Receipts acknowledge returned raw data,
++never permission to resume. Existing roots/units are never reused.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import stat
++import tempfile
++from pathlib import Path
++
++
++class EvidenceError(RuntimeError):
++    pass
++
++
++def digest(value):
++    return hashlib.sha256(encode(value)).hexdigest()
++
++
++def encode(value):
++    text = json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
++    return (text + "\n").encode()
++
++
++def file_sha(path):
++    with checked_path(path).open("rb") as handle:
++        return hashlib.file_digest(handle, "sha256").hexdigest()
++
++
++def sync_dir(path):
++    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    try:
++        os.fsync(descriptor)
++    finally:
++        os.close(descriptor)
++
++
++def checked_path(path):
++    path = Path(os.path.abspath(path))
++    if path.resolve() != path:
++        raise EvidenceError("symlink path rejected")
++    return path
++
++
++def mkdir_durable(path, *, exclusive=False):
++    path = checked_path(path)
++    if not path.parent.exists():
++        mkdir_durable(path.parent)
++    try:
++        path.mkdir(mode=0o700)
++    except FileExistsError:
++        if exclusive:
++            raise EvidenceError("existing evidence namespace; execution/retry forbidden") from None
++        if not path.is_dir() or path.is_symlink():
++            raise EvidenceError("non-directory evidence ancestor") from None
++    else:
++        # Publish BOTH the new directory and its name in its parent.
++        sync_dir(path)
++        sync_dir(path.parent)
++    return path
++
++
++def atomic_bytes(path, data, *, replace=False):
++    path = checked_path(path)
++    if replace and path.name != "execution.json":
++        raise EvidenceError("only the operational execution marker may be replaced")
++    if path.exists() and (path.is_symlink() or not path.is_file()):
++        raise EvidenceError("non-regular evidence destination")
++    descriptor, temporary = tempfile.mkstemp(prefix=".pending-", dir=path.parent)
++    # A failed write leaves its temporary file for forensic inspection.
++    with os.fdopen(descriptor, "wb") as handle:
++        handle.write(data)
++        handle.flush()
++        os.fsync(handle.fileno())
++    if replace:
++        os.replace(temporary, path)
++    else:
++        try:
++            os.link(temporary, path, follow_symlinks=False)
++        except FileExistsError:
++            raise EvidenceError("immutable evidence already exists") from None
++    sync_dir(path.parent)
++    if not replace:
++        os.unlink(temporary)  # Only our successfully published staging link.
++        sync_dir(path.parent)
++
++
++def atomic_json(path, value, *, replace=False):
++    atomic_bytes(path, encode(value), replace=replace)
++
++
++def case_key(case):
++    if len(case) != 3 or any(type(value) is not int or value < 0 for value in case):
++        raise EvidenceError("three nonnegative integer case identifiers required")
++    return tuple(case)
++
++
++def case_path(root, case):
++    policy, topology, episode = case_key(case)
++    return root / "raw" / f"policy-{policy}" / f"topology-{topology}" / f"episode-{episode}"
++
++
++def read_json(path):
++    def pairs(items):
++        value = {}
++        for key, item in items:
++            if key in value:
++                raise EvidenceError("duplicate JSON key")
++            value[key] = item
++        return value
++
++    def nonfinite(_):
++        raise EvidenceError("nonfinite JSON")
++
++    return json.loads(checked_path(path).read_text(), object_pairs_hook=pairs,
++                      parse_constant=nonfinite)
++
++
++class CampaignStore:
++    def __init__(self, root, inputs, cases):
++        self.root = checked_path(root)
++        self.cases = tuple(case_key(case) for case in cases)
++        if not self.cases or len(set(self.cases)) != len(self.cases):
++            raise EvidenceError("empty or duplicate planned cases")
++        # Validate serialization before reserving, but never remove a reservation.
++        encode(inputs)
++        mkdir_durable(self.root, exclusive=True)
++        self.event_index = 0
++        self.closed = False
++        atomic_json(self.root / "input-manifest.json", {
++            "schema": "heldout-operational-persistence-v2", "inputs": inputs,
++            "planned_cases": self.cases, "resume_authorized": False,
++        })
++        self.transition("RUNNING")
++
++    def transition(self, status, **details):
++        mkdir_durable(self.root / "events")
++        value = {"status": status, "resume_authorized": False, **details}
++        atomic_json(self.root / "events" / f"{self.event_index:06d}.json", value)
++        self.event_index += 1
++        atomic_json(self.root / "execution.json", value, replace=True)
++
++    def begin_unit(self, case):
++        case = case_key(case)
++        if self.closed or case not in self.cases:
++            raise EvidenceError("closed campaign or unplanned case")
++        folder = mkdir_durable(case_path(self.root, case), exclusive=True)
++        atomic_json(folder / "intent.json", {"case": case, "status": "EVALUATION_RESERVED"})
++        return folder
++
++    def persist_unit(self, case, episodes, steps, provenance):
++        case = case_key(case)
++        folder = case_path(self.root, case)
++        if self.closed or case not in self.cases or not (folder / "intent.json").is_file():
++            raise EvidenceError("unit not reserved")
++        atomic_json(folder / "episodes.json", episodes)
++        atomic_bytes(folder / "trajectories.jsonl", b"".join(encode(row) for row in steps))
++        atomic_json(folder / "provenance.json", provenance)
++        hashes = {name: file_sha(folder / name) for name in (
++            "intent.json", "episodes.json", "trajectories.jsonl", "provenance.json",
++        )}
++        atomic_json(folder / "receipt.json", {
++            "case": case, "status": "RAW_DURABLE", "sha256": hashes,
++            "resume_authorized": False,
++        })
++
++    def write_output(self, name, value, *, raw=False):
++        if self.closed or Path(name).name != name or name in {
++            "execution.json", "input-manifest.json", "evidence-manifest.json", "outputs.sha256",
++        }:
++            raise EvidenceError("invalid aggregate output")
++        atomic_bytes(self.root / name, value if raw else encode(value))
++
++    def finish(self):
++        if self.closed:
++            raise EvidenceError("campaign already closed")
++        inspection = inspect_campaign(self.root)
++        if (inspection["invalid"] or inspection["incomplete"]
++                or len(inspection["completed"]) != len(self.cases)):
++            raise EvidenceError("raw case evidence incomplete or invalid")
++        self.transition("FINALIZING")
++        hashes = inventory(self.root)
++        hashes.pop("execution.json", None)
++        atomic_json(self.root / "evidence-manifest.json", {
++            "file_sha256": hashes,
++            "excludes": ["execution.json", "evidence-manifest.json", "outputs.sha256"],
++        })
++        hashes["evidence-manifest.json"] = file_sha(self.root / "evidence-manifest.json")
++        checksums = "".join(f"{sha}  {name}\n" for name, sha in sorted(hashes.items())).encode()
++        atomic_bytes(self.root / "outputs.sha256", checksums)
++        # Final marker is the commit point. It anchors the two non-self-referential manifests.
++        atomic_json(self.root / "execution.json", {
++            "status": "COMPLETE", "resume_authorized": False,
++            "evidence_manifest_sha256": hashes["evidence-manifest.json"],
++            "checksums_sha256": file_sha(self.root / "outputs.sha256"),
++        }, replace=True)
++        self.closed = True
++        return inspect_campaign(self.root)
++
++    def abort(self, error_type):
++        self.closed = True
++        self.transition("PARTIAL_OR_FAILED", error_type=error_type)
++
++
++def inventory(root):
++    hashes = {}
++    for path in sorted(Path(root).rglob("*")):
++        info = path.lstat()
++        regular = stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)
++        if stat.S_ISLNK(info.st_mode) or not regular:
++            raise EvidenceError("non-regular evidence entry")
++        if path.name.startswith(".pending-"):
++            raise EvidenceError("uncommitted atomic write present")
++        if path.is_file():
++            hashes[path.relative_to(root).as_posix()] = file_sha(path)
++    return hashes
++
++
++def inspect_campaign(root):
++    """Read-only recovery; report committed units and ambiguities, never resume."""
++    root = checked_path(root)
++    report = {"status": "NOT_STARTED", "completed": [], "incomplete": [],
++              "invalid": [], "resume_authorized": False}
++    if not root.exists():
++        return report
++    report["status"] = "RESERVED_INCOMPLETE"
++    try:
++        manifest = read_json(root / "input-manifest.json")
++        cases = tuple(case_key(case) for case in manifest["planned_cases"])
++        if len(set(cases)) != len(cases):
++            raise EvidenceError("duplicate planned case")
++        for case in cases:
++            folder = case_path(root, case)
++            receipt = folder / "receipt.json"
++            if not receipt.is_file():
++                report["incomplete"].append(list(case))
++                continue
++            value = read_json(receipt)
++            if value["status"] != "RAW_DURABLE" or tuple(value["case"]) != case:
++                raise EvidenceError("receipt identity mismatch")
++            expected_names = {
++                "intent.json", "episodes.json", "trajectories.jsonl", "provenance.json",
++            }
++            if set(value["sha256"]) != expected_names:
++                raise EvidenceError("receipt file inventory mismatch")
++            if any(checked_path(folder / name).is_symlink() or file_sha(folder / name) != h
++                   for name, h in value["sha256"].items()):
++                report["invalid"].append(list(case))
++            else:
++                report["completed"].append(list(case))
++        # Also reject unexpected units and symlinks, even while partial.
++        for path in root.rglob("*"):
++            if path.is_symlink():
++                raise EvidenceError("symlink in evidence")
++        actual_units = {path.parent for path in (root / "raw").rglob("intent.json")}
++        if not actual_units <= {case_path(root, case) for case in cases}:
++            raise EvidenceError("unexpected unit directory")
++        marker = read_json(root / "execution.json")
++        report["status"] = marker["status"]
++        if marker["status"] == "COMPLETE":
++            if report["invalid"] or report["incomplete"]:
++                raise EvidenceError("complete marker with incomplete raw evidence")
++            if file_sha(root / "evidence-manifest.json") != marker["evidence_manifest_sha256"]:
++                raise EvidenceError("evidence manifest hash mismatch")
++            if file_sha(root / "outputs.sha256") != marker["checksums_sha256"]:
++                raise EvidenceError("checksum file hash mismatch")
++            recorded = read_json(root / "evidence-manifest.json")["file_sha256"]
++            actual = inventory(root)
++            actual.pop("execution.json")
++            actual.pop("outputs.sha256")
++            actual.pop("evidence-manifest.json")
++            if actual != recorded:
++                raise EvidenceError("evidence inventory mismatch")
++            expected_lines = {
++                **recorded, "evidence-manifest.json": marker["evidence_manifest_sha256"],
++            }
++            text = "".join(f"{h}  {p}\n" for p, h in sorted(expected_lines.items()))
++            if (root / "outputs.sha256").read_text() != text:
++                raise EvidenceError("checksum listing mismatch")
++    except (EvidenceError, OSError, ValueError, KeyError, TypeError) as exc:
++        report["status"] = "INVALID_OR_INTERRUPTED"
++        report["invalid"].append(type(exc).__name__)
++    return report
+--- /dev/null
++++ b/scripts/evaluate_registered_heldout_persistence_v2.py
+@@ -0,0 +1,289 @@
++#!/usr/bin/env python3
++"""Proposed operational amendment. No approval is granted by verification.
++
++Preserves the original launcher and delegates input/metric/evaluation semantics.
++Recovery is read-only: an interrupted unit is never silently evaluated again.
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import hashlib
++import io
++import json
++import math
++import os
++import re
++import subprocess
++import sys
++from pathlib import Path
++
++import evaluate_registered_heldout as original
++import heldout_evidence_store as evidence
++from registered_heldout_aggregation import aggregate_registered_results
++
++ROOT = original.ROOT
++BINDINGS = ROOT / "docs/dissertation/proposals/heldout-persistence-v2.inputs.json"
++PRESERVATION = ROOT / "docs/dissertation/proposals/PRESERVATION_MANIFEST_v2.json"
++ORIGINAL_SHA256 = "8ece59ad8b319db1cbe303508d190dd227af8fd4deb15d458813f9b307bb21d8"
++STORE_SHA256 = "62e0369f60cdaecd518aa65388122fe1fcc5ad32e96fb01a328180b8d3ce5122"
++BINDINGS_SHA256 = "4496b37056525ca05a13abd31083e7a18c7cebecefd8501b6eb4f4779a40bd5c"
++
++
++def verify_inputs(*, root, campaign, protocol_path):
++    for path, expected in (
++        (Path(original.__file__), ORIGINAL_SHA256),
++        (Path(evidence.__file__), STORE_SHA256),
++        (BINDINGS, BINDINGS_SHA256),
++    ):
++        original.verify_file_hash(path, expected, "operational amendment input")
++    bindings = evidence.read_json(BINDINGS)
++    report = original.verify_inputs(root=root, campaign=campaign, protocol_path=protocol_path)
++    fields = ("protocol_sha256", "protocol_file_sha256", "manifest_file_sha256")
++    actual = {key: report[key] for key in fields}
++    actual["checkpoint_hashes"] = {
++        key: value["sha256"] for key, value in report["checkpoints"].items()
++    }
++    if actual != bindings["frozen_artifacts"]:
++        raise original.Blocked("inputs differ from independently anchored campaign identities")
++    preservation = evidence.read_json(PRESERVATION)
++    for relative, expected in preservation["files"].items():
++        path = Path(relative)
++        if path.is_absolute() or ".." in path.parts:
++            raise original.Blocked("unsafe preservation inventory path")
++        original.verify_file_hash(ROOT / relative, expected, "preservation inventory")
++    report["original_launcher_sha256"] = ORIGINAL_SHA256
++    report["launcher_sha256"] = evidence.file_sha(Path(__file__))
++    report["evidence_store_sha256"] = STORE_SHA256
++    report["bindings_sha256"] = BINDINGS_SHA256
++    report["preservation_manifest_sha256"] = evidence.file_sha(PRESERVATION)
++    report["execution_authorized"] = False
++    report["input_manifest_sha256"] = evidence.digest(report)
++    return report
++
++
++def authorize(report, path):
++    path = Path(path)
++    if path.resolve() != path.absolute():
++        raise original.Blocked("approval must not use symlink ancestors")
++    if any(path.resolve().is_relative_to(Path(root).resolve()) for root in (
++        ROOT, report["source_root"], report["campaign_root"],
++    )):
++        raise original.Blocked("approval must be outside source and evidence trees")
++    approval = original.authorize(report, path)
++    if approval.get("input_manifest_sha256") != report["input_manifest_sha256"]:
++        raise original.Blocked("approval must bind the complete verified input manifest")
++    if approval.get("preservation_manifest_sha256") != report["preservation_manifest_sha256"]:
++        raise original.Blocked("approval must bind the preservation inventory")
++    require_preserved_commit(approval)
++    return approval
++
++
++def git_bytes(*args):
++    return subprocess.check_output(["git", "-C", str(ROOT), *args], stderr=subprocess.DEVNULL)
++
++
++def require_preserved_commit(approval):
++    """Execution requires the reviewed operational/protocol set in actual Git history."""
++    commit = approval.get("operational_commit", "")
++    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
++        raise original.Blocked("a real preserved operational commit is required")
++    try:
++        if git_bytes("rev-parse", "HEAD").decode().strip() != commit:
++            raise original.Blocked("approved operational commit differs from HEAD")
++        manifest = evidence.read_json(PRESERVATION)
++        files = {**manifest["files"], PRESERVATION.relative_to(ROOT).as_posix():
++                 evidence.file_sha(PRESERVATION)}
++        for relative, expected in files.items():
++            stored = git_bytes("show", f"{commit}:{relative}")
++            if hashlib.sha256(stored).hexdigest() != expected:
++                raise original.Blocked("operational/protocol bytes differ from approved commit")
++    except subprocess.CalledProcessError:
++        raise original.Blocked(
++            "operational/protocol files are not preserved in approved commit"
++        ) from None
++
++
++def validate_unit(episodes, steps, case):
++    """Check persistence identities and accounting, without defining outcomes."""
++    _, topology, episode_seed = case
++    if len(episodes) != 1:
++        raise original.Blocked("expected one returned episode")
++    row = episodes[0]
++    if (row["topology_seed"], row["evaluation_seed"]) != (topology, episode_seed):
++        raise original.Blocked("returned episode identity mismatch")
++    if len(steps) != row["episode_length"] or not steps:
++        raise original.Blocked("trajectory length mismatch")
++    indices = [step["step"] for step in steps]
++    if indices[0] not in (0, 1) or indices != list(range(indices[0], indices[0] + len(steps))):
++        raise original.Blocked("trajectory step sequence mismatch")
++    if any((step["topology_seed"], step["evaluation_seed"]) != (topology, episode_seed)
++           or step["topology_hash"] != row["topology_hash"] for step in steps):
++        raise original.Blocked("trajectory identity mismatch")
++    if not math.isclose(sum(step["reward"] for step in steps), row["total_reward"], abs_tol=1e-8):
++        raise original.Blocked("trajectory return mismatch")
++    if sum(not step["success"] for step in steps) != row["failed_actions"]:
++        raise original.Blocked("trajectory unsuccessful-action count mismatch")
++    if bool(steps[-1]["goal_reached"]) != row["goal_reached"] or any(
++        step["goal_reached"] for step in steps[:-1]
++    ):
++        raise original.Blocked("trajectory terminal event mismatch")
++
++
++def run_verified_once(report, approval, protocol, *, output, reverify,
++                      model_loader, evaluator, policy_digest, no_grad):
++    """Dependencies are frozen production functions or isolated test stubs.
++
++    The CLI has no injection options. No simulator imports occur in this function.
++    """
++    if approval.get("execution_authorized") is not True:
++        raise original.Blocked("EXECUTION_AUTHORIZED=false")
++    if approval.get("input_manifest_sha256") != report["input_manifest_sha256"]:
++        raise original.Blocked("approval/input mismatch")
++    if reverify() != report:
++        raise original.Blocked("inputs changed after verification")
++    policies = tuple(protocol["training_seeds"])
++    topologies = tuple(protocol["splits"]["test"])
++    episode_seeds = tuple(protocol["evaluation"]["evaluation_episode_seeds"])
++    cases = tuple((policy, topology, episode) for policy in policies
++                  for topology in topologies for episode in episode_seeds)
++    store = evidence.CampaignStore(output, {"report": report, "approval": approval}, cases)
++    episodes_all, steps_all, checkpoints = [], [], {}
++    try:
++        for policy in policies:
++            checkpoint = report["checkpoints"][str(policy)]
++            path = Path(checkpoint["path"])
++            original.verify_file_hash(path, checkpoint["sha256"], "checkpoint before model load")
++            model = model_loader(str(path), device="cpu")
++            before = policy_digest(model)
++            count = 0
++            with no_grad():
++                for topology in topologies:
++                    for episode_seed in episode_seeds:
++                        case = (policy, topology, episode_seed)
++                        store.begin_unit(case)  # Durable intent BEFORE any possible inference.
++                        episodes, steps = evaluator(
++                            model, topology_seeds=(topology,),
++                            evaluation_episode_seeds=(episode_seed,),
++                            deterministic=protocol["evaluation"]["deterministic"],
++                        )
++                        after = policy_digest(model)
++                        actual_checkpoint = evidence.file_sha(path)
++                        metadata = {
++                            "training_seed": policy, "checkpoint_sha256": checkpoint["sha256"],
++                            "observed_checkpoint_sha256": actual_checkpoint,
++                            "policy_sha256_before": before, "policy_sha256_after": after,
++                            "protocol_sha256": report["protocol_sha256"],
++                            "deterministic": protocol["evaluation"]["deterministic"],
++                            "gradient_updates": False, "phase": "heldout",
++                        }
++                        # Preserve even malformed/mutated returned data before rejecting it.
++                        store.persist_unit(case, episodes, steps, metadata)
++                        if after != before or actual_checkpoint != checkpoint["sha256"]:
++                            raise original.Blocked("policy/checkpoint mutation")
++                        validate_unit(episodes, steps, case)
++                        for row in episodes:
++                            row.update(metadata)
++                        for row in steps:
++                            row.update(metadata)
++                        episodes_all.extend(episodes)
++                        steps_all.extend(steps)
++                        count += len(episodes)
++            checkpoints[str(policy)] = {**metadata, "episode_count": count}
++        summary, rows = aggregate_registered_results(
++            episodes_all, training_seeds=policies, topology_seeds=topologies,
++            evaluation_episode_seeds=episode_seeds, outcomes=protocol["outcomes"],
++            phase="heldout", deterministic=protocol["evaluation"]["deterministic"],
++        )
++        summary["protocol_sha256"] = report["protocol_sha256"]
++        summary["checkpoints"] = checkpoints
++        store.write_output("episodes.json", rows)
++        buffer = io.StringIO(newline="")
++        writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
++        writer.writeheader()
++        writer.writerows(rows)
++        store.write_output("episodes.csv", buffer.getvalue().encode(), raw=True)
++        store.write_output(
++            "trajectories.jsonl", b"".join(evidence.encode(row) for row in steps_all), raw=True,
++        )
++        store.write_output("summary.json", summary)
++        return store.finish()
++    except BaseException as exc:
++        try:
++            store.abort(type(exc).__name__)
++        except (OSError, evidence.EvidenceError):
++            pass  # A prior durable intent/RUNNING marker still forbids automatic reuse.
++        raise
++
++
++def frozen_dependencies(source_root):
++    """Import only after approval; reject an already cached engineering import."""
++    import importlib
++
++    sys.path.insert(0, str(source_root / "src"))
++    module = importlib.import_module("rlredteam.enterprise.generalisation")
++    for suffix in ("generalisation", "environment", "model", "state", "onprem"):
++        name = "rlredteam.enterprise." + suffix
++        imported = importlib.import_module(name)
++        if not Path(imported.__file__).resolve().is_relative_to(source_root.resolve()):
++            raise original.Blocked("scientific import outside frozen checkout")
++    import torch
++    from sb3_contrib import MaskablePPO
++
++    return MaskablePPO.load, module.evaluate_policy, module.policy_digest, torch.no_grad
++
++
++def verify_runtime():
++    """Check declarations in the externally pinned image, without policy loading."""
++    from importlib.metadata import version
++
++    bindings = evidence.read_json(BINDINGS)
++    if os.environ.get("RLREDTEAM_IMAGE_DIGEST") != bindings["container_image_id"]:
++        raise original.Blocked("registered container image identity required")
++    for package, expected in bindings["package_versions"].items():
++        if version(package) != expected:
++            raise original.Blocked(f"registered package version mismatch: {package}")
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--verify-only", action="store_true")
++    mode.add_argument("--inspect-output", action="store_true")
++    mode.add_argument("--approval", type=Path)
++    parser.add_argument("--source-root", type=Path, default=ROOT)
++    parser.add_argument("--campaign-root", type=Path, default=original.CAMPAIGN)
++    parser.add_argument("--protocol-file", type=Path, default=original.PROTOCOL)
++    args = parser.parse_args(argv)
++    try:
++        if args.inspect_output:
++            result = evidence.inspect_campaign(original.OUTPUT)
++        else:
++            def verify():
++                return verify_inputs(root=args.source_root, campaign=args.campaign_root,
++                                     protocol_path=args.protocol_file)
++            report = verify()
++            if args.verify_only:
++                result = report
++            else:
++                approval = authorize(report, args.approval)
++                verify_runtime()
++                # Freeze functions are loaded only AFTER verified explicit approval.
++                loader, evaluator, policy_hash, no_grad = frozen_dependencies(args.source_root)
++                protocol = original.yaml.safe_load(args.protocol_file.read_text())
++                result = run_verified_once(
++                    report, approval, protocol, output=original.OUTPUT, reverify=verify,
++                    model_loader=loader, evaluator=evaluator,
++                    policy_digest=policy_hash, no_grad=no_grad,
++                )
++        print(json.dumps(result, sort_keys=True, allow_nan=False))
++        return 0
++    except Exception as exc:
++        print(json.dumps({"status": "BLOCKED", "execution_authorized": False,
++                          "reason": str(exc)}, sort_keys=True))
++        return 2
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/tests/test_heldout_persistence_v2.py
+@@ -0,0 +1,398 @@
++"""Isolated synthetic cases only: no simulator/model load or held-out identifiers."""
++
++import contextlib
++import json
++import os
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
++sys.path.insert(0, str(SCRIPTS))
++import evaluate_registered_heldout_persistence_v2 as launcher  # noqa: E402
++import heldout_evidence_store as store  # noqa: E402
++
++
++def rows(case):
++    _, topology, episode = case
++    step = {"topology_seed": topology, "evaluation_seed": episode,
++            "topology_hash": f"synthetic-{topology}", "step": 0,
++            "success": True, "reward": 5.0, "goal_reached": True}
++    row = {"topology_seed": topology, "evaluation_seed": episode,
++           "topology_hash": f"synthetic-{topology}", "goal_reached": True,
++           "steps_to_goal": 1, "episode_length": 1, "total_reward": 5.0,
++           "failed_actions": 0, "terminal_reason": "goal"}
++    return [row], [step]
++
++
++def test_every_new_ancestor_and_its_parent_are_fsynced(tmp_path, monkeypatch):
++    trace = []
++    real_sync = store.sync_dir
++
++    def sync(path):
++        trace.append(Path(path))
++        real_sync(path)
++
++    monkeypatch.setattr(store, "sync_dir", sync)
++    root = tmp_path / "private" / "study"
++    campaign = store.CampaignStore(root, {}, [(11, 71, 9)])
++    folder = campaign.begin_unit((11, 71, 9))
++    for path in [root.parent, root, root / "events", root / "raw",
++                 root / "raw/policy-11", root / "raw/policy-11/topology-71", folder]:
++        assert path in trace and path.parent in trace
++        assert path.stat().st_mode & 0o777 == 0o700
++
++
++def test_atomic_write_is_file_synced_before_publication_and_directory_synced(tmp_path, monkeypatch):
++    trace = []
++    real_fsync, real_link = os.fsync, os.link
++
++    def sync(fd):
++        trace.append("fsync")
++        real_fsync(fd)
++
++    def link(*args, **kwargs):
++        trace.append("publish")
++        real_link(*args, **kwargs)
++
++    monkeypatch.setattr(os, "fsync", sync)
++    monkeypatch.setattr(os, "link", link)
++    store.atomic_json(tmp_path / "new.json", {"fixture": True})
++    assert trace[0] == "fsync"
++    assert trace[1] == "publish"
++    assert trace[2:] == ["fsync", "fsync"]
++    assert (tmp_path / "new.json").stat().st_mode & 0o777 == 0o600
++
++
++def test_fsync_failure_does_not_publish_partial_json(tmp_path, monkeypatch):
++    def fail(_):
++        raise OSError("synthetic sync failure")
++
++    monkeypatch.setattr(os, "fsync", fail)
++    with pytest.raises(OSError):
++        store.atomic_json(tmp_path / "never.json", {"fixture": 1})
++    assert not (tmp_path / "never.json").exists()
++    assert list(tmp_path.glob(".pending-*"))  # Preserved staging, not a complete record.
++
++
++def test_atomic_marker_failure_preserves_previous_valid_marker(tmp_path, monkeypatch):
++    marker = tmp_path / "execution.json"
++    store.atomic_json(marker, {"status": "RUNNING"}, replace=True)
++
++    def fail(*_):
++        raise OSError("synthetic rename failure")
++
++    monkeypatch.setattr(os, "replace", fail)
++    with pytest.raises(OSError):
++        store.atomic_json(marker, {"status": "COMPLETE"}, replace=True)
++    assert store.read_json(marker) == {"status": "RUNNING"}
++
++
++def test_immutable_records_and_duplicate_units_are_never_overwritten(tmp_path):
++    campaign = store.CampaignStore(tmp_path / "study", {}, [(11, 71, 9)])
++    folder = campaign.begin_unit((11, 71, 9))
++    episodes, steps = rows((11, 71, 9))
++    campaign.persist_unit((11, 71, 9), episodes, steps, {})
++    before = store.file_sha(folder / "episodes.json")
++    with pytest.raises(store.EvidenceError):
++        campaign.persist_unit((11, 71, 9), [{"changed": True}], [], {})
++    with pytest.raises(store.EvidenceError):
++        campaign.begin_unit((11, 71, 9))
++    with pytest.raises(store.EvidenceError):
++        store.CampaignStore(campaign.root, {}, [(11, 71, 9)])
++    assert store.file_sha(folder / "episodes.json") == before
++
++
++def test_completed_units_survive_fresh_process_interruption_without_resume(tmp_path):
++    root = tmp_path / "study"
++    program = f'''
++import os,sys
++sys.path.insert(0,{str(SCRIPTS)!r})
++from heldout_evidence_store import CampaignStore
++s=CampaignStore({str(root)!r},{{}},[(11,71,9),(11,72,9)])
++s.begin_unit((11,71,9))
++s.persist_unit((11,71,9),[{{"synthetic":True}}],[],{{}})
++s.begin_unit((11,72,9))
++os._exit(23)
++'''
++    result = subprocess.run([sys.executable, "-B", "-c", program], capture_output=True)
++    assert result.returncode == 23, result.stderr
++    before = store.inventory(root)
++    inspection = store.inspect_campaign(root)
++    assert inspection["completed"] == [[11, 71, 9]]
++    assert inspection["incomplete"] == [[11, 72, 9]]
++    assert inspection["resume_authorized"] is False
++    assert before == store.inventory(root)  # Recovery is read-only.
++    with pytest.raises(store.EvidenceError):
++        store.CampaignStore(root, {}, [(11, 71, 9), (11, 72, 9)])
++
++
++def test_manifest_and_checksums_round_trip_and_tampering_is_rejected(tmp_path):
++    campaign = store.CampaignStore(tmp_path / "study", {"fixture": True}, [(11, 71, 9)])
++    campaign.begin_unit((11, 71, 9))
++    campaign.persist_unit((11, 71, 9), *rows((11, 71, 9)), {"fixture": True})
++    campaign.write_output("summary.json", {"fixture": True})
++    result = campaign.finish()
++    assert result["status"] == "COMPLETE"
++    root = campaign.root
++    for line in (root / "outputs.sha256").read_text().splitlines():
++        expected, relative = line.split("  ", 1)
++        assert store.file_sha(root / relative) == expected
++    (root / "summary.json").write_text('{"tampered":true}')
++    assert store.inspect_campaign(root)["status"] == "INVALID_OR_INTERRUPTED"
++
++
++@pytest.mark.parametrize("name", ["receipt.json", "provenance.json", "episodes.json"])
++def test_tampered_raw_record_cannot_be_completed(tmp_path, name):
++    campaign = store.CampaignStore(tmp_path / "study", {}, [(11, 71, 9)])
++    folder = campaign.begin_unit((11, 71, 9))
++    campaign.persist_unit((11, 71, 9), *rows((11, 71, 9)), {})
++    (folder / name).write_text('{"tampered":true}')
++    with pytest.raises(store.EvidenceError):
++        campaign.finish()
++
++
++def test_nonfinite_serialization_never_receives_a_completion_receipt(tmp_path):
++    campaign = store.CampaignStore(tmp_path / "study", {}, [(11, 71, 9)])
++    folder = campaign.begin_unit((11, 71, 9))
++    with pytest.raises(ValueError):
++        campaign.persist_unit((11, 71, 9), [{"value": float("nan")}], [], {})
++    assert not (folder / "receipt.json").exists()
++
++
++def test_symlink_output_or_evidence_is_rejected(tmp_path):
++    (tmp_path / "alias").symlink_to(tmp_path / "real")
++    with pytest.raises(store.EvidenceError):
++        store.CampaignStore(tmp_path / "alias", {}, [(11, 71, 9)])
++    campaign = store.CampaignStore(tmp_path / "study", {}, [(11, 71, 9)])
++    campaign.begin_unit((11, 71, 9))
++    (campaign.root / "injected").symlink_to(tmp_path / "outside")
++    assert store.inspect_campaign(campaign.root)["invalid"]
++
++
++def fake_campaign(tmp_path):
++    policies = tuple(range(11, 21))
++    topologies = tuple(range(71, 91))
++    checkpoints = {}
++    for policy in policies:
++        path = tmp_path / f"synthetic-{policy}.bin"
++        path.write_bytes(f"synthetic-policy-{policy}".encode())
++        checkpoints[str(policy)] = {"path": str(path), "sha256": store.file_sha(path)}
++    protocol = {"training_seeds": list(policies), "splits": {"test": list(topologies)},
++                "evaluation": {"evaluation_episode_seeds": [9], "deterministic": True},
++                "outcomes": {"fixture": "not a scientific definition"}}
++    report = {"protocol_sha256": "synthetic", "input_manifest_sha256": "synthetic-report",
++              "checkpoints": checkpoints}
++    approval = {"execution_authorized": True, "input_manifest_sha256": "synthetic-report"}
++    return protocol, report, approval
++
++
++def test_full_mock_dispatch_persists_200_units_in_the_original_order(tmp_path, monkeypatch):
++    # This is the dispatch/population test. Real fsync ordering and interruption
++    # are covered separately; avoid another 200-unit hardware flush benchmark.
++    monkeypatch.setattr(os, "fsync", lambda _: None)
++    protocol, report, approval = fake_campaign(tmp_path)
++    calls = []
++    root = tmp_path / "study"
++
++    def evaluate(model, *, topology_seeds, evaluation_episode_seeds, deterministic):
++        case = (model, topology_seeds[0], evaluation_episode_seeds[0])
++        assert (store.case_path(root, case) / "intent.json").is_file()
++        if calls:
++            assert (store.case_path(root, calls[-1]) / "receipt.json").is_file()
++        calls.append(case)
++        assert deterministic is True
++        return rows(case)
++
++    def aggregate(episodes, **kwargs):
++        assert len(episodes) == 200
++        assert tuple(kwargs["training_seeds"]) == tuple(range(11, 21))
++        return {"fixture_count": len(episodes)}, episodes
++
++    monkeypatch.setattr(launcher, "aggregate_registered_results", aggregate)
++    def loader(path, **_):
++        return int(Path(path).stem.split("-")[-1])
++    result = launcher.run_verified_once(
++        report, approval, protocol, output=root, reverify=lambda: report,
++        model_loader=loader, evaluator=evaluate, policy_digest=lambda model: f"fixture-{model}",
++        no_grad=contextlib.nullcontext,
++    )
++    assert result["status"] == "COMPLETE"
++    assert len(result["completed"]) == 200
++    assert calls == [(p, t, 9) for p in range(11, 21) for t in range(71, 91)]
++    with pytest.raises(store.EvidenceError):
++        launcher.run_verified_once(
++            report, approval, protocol, output=root, reverify=lambda: report,
++            model_loader=loader, evaluator=evaluate, policy_digest=str,
++            no_grad=contextlib.nullcontext,
++        )
++    assert len(calls) == 200
++
++
++def test_evaluator_exception_retains_completed_units_and_ambiguous_intent(tmp_path):
++    protocol, report, approval = fake_campaign(tmp_path)
++    calls = []
++
++    def evaluate(model, **kwargs):
++        case = (model, kwargs["topology_seeds"][0], kwargs["evaluation_episode_seeds"][0])
++        calls.append(case)
++        if len(calls) == 2:
++            raise RuntimeError("synthetic interruption")
++        return rows(case)
++
++    with pytest.raises(RuntimeError, match="synthetic interruption"):
++        launcher.run_verified_once(
++            report, approval, protocol, output=tmp_path / "study", reverify=lambda: report,
++            model_loader=lambda path, **_: int(Path(path).stem.split("-")[-1]),
++            evaluator=evaluate, policy_digest=str, no_grad=contextlib.nullcontext,
++        )
++    inspection = store.inspect_campaign(tmp_path / "study")
++    assert inspection["status"] == "PARTIAL_OR_FAILED"
++    assert inspection["completed"] == [[11, 71, 9]]
++    assert len(calls) == 2
++    assert not (tmp_path / "study/outputs.sha256").exists()
++
++
++def test_missing_approval_or_changed_report_blocks_before_reservation(tmp_path):
++    protocol, report, approval = fake_campaign(tmp_path)
++
++    def forbidden(*args, **kwargs):
++        pytest.fail("execution dependency invoked")
++
++    for allowed, fresh in [(False, report), (True, {**report, "changed": True})]:
++        with pytest.raises(launcher.original.Blocked):
++            launcher.run_verified_once(
++                report, {**approval, "execution_authorized": allowed}, protocol,
++                output=tmp_path / "study", reverify=lambda fresh=fresh: fresh,
++                model_loader=forbidden, evaluator=forbidden, policy_digest=forbidden,
++                no_grad=forbidden,
++            )
++    assert not (tmp_path / "study").exists()
++
++
++def test_importing_preparation_modules_never_imports_scientific_runtime():
++    program = f'''
++import sys
++sys.path.insert(0,{str(SCRIPTS)!r})
++import evaluate_registered_heldout_persistence_v2
++assert not any(k.startswith(('rlredteam.enterprise','sb3_contrib','torch')) for k in sys.modules)
++'''
++    result = subprocess.run([sys.executable, "-B", "-c", program], capture_output=True)
++    assert result.returncode == 0, result.stderr
++
++
++def test_concurrent_processes_cannot_reserve_the_same_campaign(tmp_path):
++    root = tmp_path / "study"
++    program = f'''
++import sys
++sys.path.insert(0,{str(SCRIPTS)!r})
++from heldout_evidence_store import CampaignStore,EvidenceError
++try:
++ CampaignStore({str(root)!r},{{}},[(11,71,9)])
++ print('RESERVED')
++except EvidenceError:
++ print('BLOCKED')
++'''
++    processes = [subprocess.Popen([sys.executable, "-B", "-c", program],
++                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(2)]
++    outcomes = []
++    for process in processes:
++        stdout, stderr = process.communicate(timeout=15)
++        assert process.returncode == 0, stderr
++        outcomes.append(stdout.decode().strip())
++    assert sorted(outcomes) == ["BLOCKED", "RESERVED"]
++
++
++@pytest.mark.parametrize(
++    "field,value", [("total_reward", 6.0), ("failed_actions", 1), ("goal_reached", False)],
++)
++def test_returned_accounting_mismatch_is_blocked(field, value):
++    episodes, steps = rows((11, 71, 9))
++    episodes[0][field] = value
++    with pytest.raises(launcher.original.Blocked):
++        launcher.validate_unit(episodes, steps, (11, 71, 9))
++
++
++def test_runtime_refuses_host_execution_without_image_identity(monkeypatch):
++    monkeypatch.setattr(launcher.evidence, "read_json", lambda _: {
++        "container_image_id": "synthetic-image", "package_versions": {},
++    })
++    monkeypatch.delenv("RLREDTEAM_IMAGE_DIGEST", raising=False)
++    with pytest.raises(launcher.original.Blocked, match="container image identity"):
++        launcher.verify_runtime()
++
++
++def test_verify_only_never_imports_or_calls_an_execution_dependency(monkeypatch, capsys):
++    def forbidden(*args, **kwargs):
++        pytest.fail("execution dependency invoked during preflight")
++
++    monkeypatch.setattr(launcher, "verify_inputs", lambda **_: {
++        "status": "INPUT_VERIFIED", "execution_authorized": False,
++    })
++    monkeypatch.setattr(launcher, "frozen_dependencies", forbidden)
++    monkeypatch.setattr(launcher, "run_verified_once", forbidden)
++    assert launcher.main(["--verify-only"]) == 0
++    assert json.loads(capsys.readouterr().out)["execution_authorized"] is False
++
++
++@pytest.mark.parametrize(
++    "changed", ["checkpoint_hashes", "protocol_file_sha256", "protocol_sha256"],
++)
++def test_independent_anchors_refuse_rehashed_or_altered_inputs(tmp_path, monkeypatch, changed):
++    actual = {
++        "protocol_sha256": "synthetic-protocol", "protocol_file_sha256": "synthetic-config",
++        "manifest_file_sha256": "synthetic-campaign",
++        "checkpoint_hashes": {"11": "synthetic-model"},
++    }
++    bindings = tmp_path / "synthetic-bindings.json"
++    bindings.write_text(json.dumps({"frozen_artifacts": actual}))
++    monkeypatch.setattr(launcher, "BINDINGS", bindings)
++    monkeypatch.setattr(launcher, "BINDINGS_SHA256", store.file_sha(bindings))
++    monkeypatch.setattr(launcher, "STORE_SHA256", store.file_sha(Path(store.__file__)))
++    report = {key: value for key, value in actual.items() if key != "checkpoint_hashes"}
++    report["checkpoints"] = {"11": {"sha256": "synthetic-model"}}
++    if changed == "checkpoint_hashes":
++        report["checkpoints"]["11"]["sha256"] = "replaced-and-rehashed"
++    else:
++        report[changed] = "altered"
++    monkeypatch.setattr(launcher.original, "verify_inputs", lambda **_: report)
++    with pytest.raises(launcher.original.Blocked, match="independently anchored"):
++        launcher.verify_inputs(root=tmp_path, campaign=tmp_path, protocol_path=tmp_path)
++
++
++def test_missing_preservation_commit_refuses_before_git_or_execution(monkeypatch):
++    def forbidden(*args):
++        pytest.fail("Git or execution called without a preservation commit")
++
++    monkeypatch.setattr(launcher, "git_bytes", forbidden)
++    with pytest.raises(launcher.original.Blocked, match="real preserved operational commit"):
++        launcher.require_preserved_commit({})
++
++
++@pytest.mark.parametrize("tampered", [False, True])
++def test_preservation_commit_requires_exact_reviewed_bytes(tmp_path, monkeypatch, tampered):
++    commit = "a" * 40
++    payload = b"synthetic reviewed source"
++    manifest = tmp_path / "preservation.json"
++    manifest.write_text(json.dumps({"files": {
++        "synthetic.py": launcher.hashlib.sha256(payload).hexdigest(),
++    }}))
++    monkeypatch.setattr(launcher, "ROOT", tmp_path)
++    monkeypatch.setattr(launcher, "PRESERVATION", manifest)
++
++    def fake_git(*args):
++        if args == ("rev-parse", "HEAD"):
++            return commit.encode()
++        if args == ("show", f"{commit}:preservation.json"):
++            return manifest.read_bytes()
++        assert args == ("show", f"{commit}:synthetic.py")
++        return b"changed" if tampered else payload
++
++    monkeypatch.setattr(launcher, "git_bytes", fake_git)
++    if tampered:
++        with pytest.raises(launcher.original.Blocked, match="bytes differ"):
++            launcher.require_preserved_commit({"operational_commit": commit})
++    else:
++        launcher.require_preserved_commit({"operational_commit": commit})
+--- /dev/null
++++ b/docs/dissertation/proposals/heldout-persistence-v2.inputs.json
+@@ -0,0 +1,30 @@
++{
++  "container_image_id": "b3f6e30427bd549301013f30fc26daf4e19026ab8d596b09a24537e0b2b40d4e",
++  "frozen_artifacts": {
++    "checkpoint_hashes": {
++      "42": "5eadce26f30bfc87f61540b97ba955502e84aaaea14b9672e30070bf63c3641e",
++      "43": "31162927293747f5b767afddb0124f31b7e4b9aa75792b57964073556035566b",
++      "44": "f64e2fede9e34cf6adc102966ff9491a1d1eeee74bc396efab19d3e4f88f3bd3",
++      "45": "6abb9c14ae180ca6037c7a9a78358eabb1f434f7586583bb26d1226df85bdb01",
++      "46": "f4718aa1abd75ca479dc8a77dbbfa03ae1f663f0e120709bb82e139b478edf55",
++      "47": "84642cfca47a1ffa860c2a344b6d876857cfe0be67afee2dd1df3410bd77b1f1",
++      "48": "874948d8419c943b59727dc0b217cfd059b74b2d07634a954f0ae05ca805efb7",
++      "49": "a1c58afd5bfc3884340ca9944f82e6a85d12787d811fd3c94ff3566fda5ce95c",
++      "50": "508f9af6c96098023545bc8c085d9f0cede87b8042f2177350ffcde1ce2e127c",
++      "51": "6c6807d9d72928581ec1c1b4be6f50f91fb6bb69ad3a4065dfb3c6ba003b7b72"
++    },
++    "manifest_file_sha256": "9e85caaca4e4c6f4d6782fe2b80ca7725c3f9fb240143319bfefade5f06c0877",
++    "protocol_file_sha256": "1a2fcc065d516b2c7dcc410c52cec9d62a62956dccfcfa365c26c921e84b16e4",
++    "protocol_sha256": "f78fa879b20d4552893177a55f7750db09dc32a7b5678f3a6d9808422a4d96ac"
++  },
++  "package_versions": {
++    "PyYAML": "6.0.2",
++    "gymnasium": "1.0.0",
++    "numpy": "2.1.3",
++    "sb3-contrib": "2.9.0",
++    "stable-baselines3": "2.9.0",
++    "torch": "2.8.0+cpu"
++  },
++  "schema": "heldout-persistence-v2-input-anchors",
++  "source": "previously verified campaign ledger; no new scientific inputs"
++}

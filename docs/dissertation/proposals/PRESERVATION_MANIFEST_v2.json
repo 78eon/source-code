@@ -1,0 +1,34 @@
+{
+  "execution_authorized": false,
+  "files": {
+    "docs/dissertation/proposals/EXECUTION_PREPARATION_TESTS_v2.json": "bbdac07f079242356cb7a4bfac29d8f863b2712573b8148cb6d2c1d3602ca7fd",
+    "docs/dissertation/proposals/HELDOUT_V2_COMMANDS.md": "491c7ddcf8b79027a51f194563d35c21832d71c67ee1cea9c57557409856cffe",
+    "docs/dissertation/proposals/PATCH_RECONSTRUCTION_v2.json": "c964a03dbfd3bc271b81197dc6af0d75203acc4d5db6d573e3ba2317ac59645e",
+    "docs/dissertation/proposals/PERSISTENCE_AMENDMENT_v2.md": "3b7e86ac4b6afd84dc8fe0af6d061adb7d762c70fa1a598cb76ad5b6fb3118d3",
+    "docs/dissertation/proposals/PERSISTENCE_V2_TEST_RESULTS.xml": "6bb2c7ab79d55f916e7a1d77b44589f2cce962d95a921d3ce24034f22be3b7d6",
+    "docs/dissertation/proposals/STATISTICAL_ANALYSIS_FINAL_v2.md": "49d52ff83ff590c502051db9edfa901e6ffe037278b6dad840365f16a19c8341",
+    "docs/dissertation/proposals/STRESS_SEED_FRESHNESS_v2.json": "c44da69332404061bd150e6430f9fba4363885ab401f9582002fb9cd1fdc2960",
+    "docs/dissertation/proposals/SUPPLEMENTARY_EXECUTION_CONTRACT_v2.json": "5220e9aabf583ea7483567b3d2a033dfbe5dd838f822234de89a98b9d4daac4f",
+    "docs/dissertation/proposals/SUPPLEMENTARY_PROTOCOL_FINAL_v2.md": "4311dd76cc2a923014842a0daf603adb8c5cff3bcee38e3e26d48f275c7fb7c0",
+    "docs/dissertation/proposals/heldout-persistence-v2.inputs.json": "4496b37056525ca05a13abd31083e7a18c7cebecefd8501b6eb4f4779a40bd5c",
+    "docs/dissertation/proposals/heldout-persistence-v2.patch": "b8d925444b8b7da63bd05569bea892fc41c9b34dfea7de88de602250932dfbf2",
+    "docs/dissertation/proposals/stress70_topology.yaml": "bee5273469b2ea138aecdef4995122872d4f6c130b374fe56ec5f35432c0f11f",
+    "scripts/evaluate_registered_heldout.py": "8ece59ad8b319db1cbe303508d190dd227af8fd4deb15d458813f9b307bb21d8",
+    "scripts/evaluate_registered_heldout_persistence_v2.py": "da2e2ee8e9d7c05ea6d09a8fe023c37349ffef7e28a13b869e9416390df9fd16",
+    "scripts/heldout_evidence_store.py": "62e0369f60cdaecd518aa65388122fe1fcc5ad32e96fb01a328180b8d3ce5122",
+    "scripts/registered_heldout_aggregation.py": "5a578cf6553990fecc7247c57589ce68dedb83fa66bffdfbc99b31253a8ebf6c",
+    "scripts/supplementary_baseline_selectors_v1.py": "a79fc6f5b14c788472c98219f0e9b7dca303a602b38f1621838ed239ad907273",
+    "tests/test_heldout_persistence_v2.py": "4b17c8a5c37e7f9c3bde0c3da65f0001ec378e79f6740e51f83d8a68cc278701",
+    "tests/test_supplementary_protocol_v2.py": "2342145ecbe4f31ea73c73e06ef40840d66ae4727a943b8b02c0051af22c1fbc"
+  },
+  "notes": [
+    "Review/approval for local preservation is separate from execution approval.",
+    "Original launcher and aggregator are unchanged reference files.",
+    "This manifest must itself be preserved in the actual approved Git commit; its own hash is bound by external operator approval.",
+    "No weights, credentials, approvals, live-lab files or original research outputs are staged or committed.",
+    "Regenerating test receipts or changing any listed file requires a new reviewed manifest/hash before approval."
+  ],
+  "schema": "rlredteam-reviewed-preservation-v2",
+  "scientific_artifacts_modified": false,
+  "status": "OPERATOR_REVIEW_PENDING_NO_COMMIT"
+}

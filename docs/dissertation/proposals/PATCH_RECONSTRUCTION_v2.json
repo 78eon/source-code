@@ -1,0 +1,9 @@
+{
+  "all_bytes_equal": true,
+  "files_reconstructed": 4,
+  "fixture": "new empty disposable directory; no Git commits or original file changes",
+  "original_launcher_sha256": "8ece59ad8b319db1cbe303508d190dd227af8fd4deb15d458813f9b307bb21d8",
+  "patch_sha256": "b8d925444b8b7da63bd05569bea892fc41c9b34dfea7de88de602250932dfbf2",
+  "scientific_files_modified": false,
+  "status": "PASS"
+}

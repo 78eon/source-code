@@ -45,12 +45,12 @@ def connection_string() -> str:
             + ", ".join(missing)
             + ". Copy .env.example to .env and set them; no default is provided."
         )
-    return (
-        f"host={os.environ.get('POSTGRES_HOST', 'localhost')} "
-        f"port={os.environ.get('POSTGRES_PORT', '5433')} "
-        f"user={required['POSTGRES_USER']} "
-        f"password={required['POSTGRES_PASSWORD']} "
-        f"dbname={required['POSTGRES_DB']}"
+    return psycopg.conninfo.make_conninfo(
+        host=os.environ.get("POSTGRES_HOST", "localhost"),
+        port=os.environ.get("POSTGRES_PORT", "5433"),
+        user=required["POSTGRES_USER"],
+        password=required["POSTGRES_PASSWORD"],
+        dbname=required["POSTGRES_DB"],
     )
 
 
@@ -422,10 +422,11 @@ class EpisodeLogger:
             return cur.fetchone()[0]
 
 
-def ensure_schema(conn: psycopg.Connection) -> None:
+def ensure_schema(conn: psycopg.Connection, *, commit: bool = True) -> None:
     """Apply schema.sql. Idempotent -- every statement is IF NOT EXISTS."""
     conn.execute(SCHEMA_PATH.read_text())
-    conn.commit()
+    if commit:
+        conn.commit()
 
 
 def summarise(conninfo: str | None = None) -> str:

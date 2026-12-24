@@ -33,8 +33,11 @@ def test_all_runners_share_explicit_compose_project(tmp_path, project, source):
                             text=True, capture_output=True, check=True)
     commands = {line.split("=", 1)[0].removeprefix("CONTRACT:"): shlex.split(line.split("=", 1)[1])
                 for line in result.stdout.splitlines() if line.startswith("CONTRACT:")}
-    for name in variables[:4]:
+    for name in variables[:3]:
         assert commands[name][commands[name].index("-p") + 1] == project
+    analytical = commands["ANALYTICAL_COMPOSE"]
+    assert analytical[analytical.index("-p") + 1] == "security-rl-analytics"
+    assert "RLRT_ANALYTICS_NETWORK=security-rl-analytics-internal" in analytical
     for name in variables[4:]:
         assert commands[name][commands[name].index("--network") + 1] == "security-rl-development-internal"
 

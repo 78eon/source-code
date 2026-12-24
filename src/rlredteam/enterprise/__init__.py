@@ -6,62 +6,47 @@ network traffic.  The older NASim adapter remains available for benchmark
 compatibility.
 """
 
-from rlredteam.enterprise.environment import EnterpriseCyberEnv
-from rlredteam.enterprise.generator import EnterpriseGeneratorConfig, generate_enterprise
-from rlredteam.enterprise.hybrid import (
-    GeneralisationSplit,
-    HybridCurriculumEnv,
-    HybridFamily,
-    HybridGeneratorConfig,
-    generate_hybrid_enterprise,
-)
-from rlredteam.enterprise.model import (
-    EdgeType,
-    EnterpriseGraph,
-    EnterpriseNode,
-    NodeType,
-    TrueTopology,
-    Vulnerability,
-)
-from rlredteam.enterprise.onprem import (
-    OnPremCurriculumEnv,
-    OnPremGeneralisationSplit,
-    OnPremTopologyConfig,
-    generate_onprem_topology,
-    topology_digest,
-)
-from rlredteam.enterprise.profiles import (
-    DeploymentProfile,
-    EnterpriseProfileConfig,
-    InfrastructureCurriculumEnv,
-    generate_profile_topology,
-)
-from rlredteam.enterprise.state import AgentKnowledge, Observation
+from importlib import import_module
 
-__all__ = [
-    "AgentKnowledge",
-    "DeploymentProfile",
-    "EdgeType",
-    "EnterpriseCyberEnv",
-    "EnterpriseGeneratorConfig",
-    "EnterpriseGraph",
-    "EnterpriseNode",
-    "EnterpriseProfileConfig",
-    "NodeType",
-    "Observation",
-    "OnPremCurriculumEnv",
-    "OnPremGeneralisationSplit",
-    "OnPremTopologyConfig",
-    "TrueTopology",
-    "GeneralisationSplit",
-    "HybridCurriculumEnv",
-    "HybridFamily",
-    "HybridGeneratorConfig",
-    "InfrastructureCurriculumEnv",
-    "Vulnerability",
-    "generate_enterprise",
-    "generate_hybrid_enterprise",
-    "generate_onprem_topology",
-    "generate_profile_topology",
-    "topology_digest",
-]
+# Import simulation dependencies only when a caller requests their public names.
+_MODULES = {
+    "AgentKnowledge": "state",
+    "DeploymentProfile": "profiles",
+    "EdgeType": "model",
+    "EnterpriseCyberEnv": "environment",
+    "EnterpriseGeneratorConfig": "generator",
+    "EnterpriseGraph": "model",
+    "EnterpriseNode": "model",
+    "EnterpriseProfileConfig": "profiles",
+    "GeneralisationSplit": "hybrid",
+    "HybridCurriculumEnv": "hybrid",
+    "HybridFamily": "hybrid",
+    "HybridGeneratorConfig": "hybrid",
+    "InfrastructureCurriculumEnv": "profiles",
+    "NodeType": "model",
+    "Observation": "state",
+    "OnPremCurriculumEnv": "onprem",
+    "OnPremGeneralisationSplit": "onprem",
+    "OnPremTopologyConfig": "onprem",
+    "TrueTopology": "model",
+    "Vulnerability": "model",
+    "generate_enterprise": "generator",
+    "generate_hybrid_enterprise": "hybrid",
+    "generate_onprem_topology": "onprem",
+    "generate_profile_topology": "profiles",
+    "topology_digest": "onprem",
+}
+
+__all__ = list(_MODULES)
+
+
+def __getattr__(name):
+    if name not in _MODULES:
+        raise AttributeError(name)
+    value = getattr(import_module(f".{_MODULES[name]}", __name__), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))

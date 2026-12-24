@@ -41,16 +41,18 @@ def main():
 
         with psycopg.connect(connection_string(), autocommit=True) as connection:
             if args.action == "migrate":
-                ensure_schema(connection)
-                migrate(connection)
-                if args.workspace:
-                    from rlredteam.storage.correlation_migrations import migrate as correlations
-                    from rlredteam.storage.entity_migrations import migrate as entities
-                    from rlredteam.storage.evidence_migrations import migrate as evidence
-                    from rlredteam.storage.twin_migrations import migrate as twins
+                with connection.transaction():
+                    connection.execute("SELECT pg_advisory_xact_lock(%s)", (1584472205,))
+                    ensure_schema(connection, commit=False)
+                    migrate(connection)
+                    if args.workspace:
+                        from rlredteam.storage.correlation_migrations import migrate as correlations
+                        from rlredteam.storage.entity_migrations import migrate as entities
+                        from rlredteam.storage.evidence_migrations import migrate as evidence
+                        from rlredteam.storage.twin_migrations import migrate as twins
 
-                    for migration in (evidence, entities, twins, correlations):
-                        migration(connection)
+                        for migration in (evidence, entities, twins, correlations):
+                            migration(connection)
                 print('{"status":"MIGRATED","scientific_writes":false}')
                 return 0
             if args.source is not None:

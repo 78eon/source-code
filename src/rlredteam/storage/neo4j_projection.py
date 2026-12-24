@@ -265,7 +265,8 @@ class Neo4jProjectionStore:
             raise Neo4jProjectionError(
                 "Neo4j driver is available only in the Phase 20 client image"
             )
-        driver = GraphDatabase.driver(value.uri, auth=(value.user, value.password))
+        driver = GraphDatabase.driver(value.uri, auth=(value.user, value.password),
+                                      connection_timeout=5, connection_acquisition_timeout=5)
         deadline = time.monotonic() + max(0.0, wait_seconds)
         while True:
             try:
@@ -276,6 +277,9 @@ class Neo4jProjectionStore:
                     driver.close()
                     raise
                 time.sleep(min(1.0, max(0.0, deadline - time.monotonic())))
+            except Exception:
+                driver.close()
+                raise
         return cls(driver, value.database)
 
     def close(self) -> None:
@@ -288,10 +292,14 @@ class Neo4jProjectionStore:
             ).single(strict=True)
         return str(row["version"])
 
-    def rebuild(self, plan: ProjectionPlan) -> dict[str, Any]:
+    def ensure_constraints(self) -> None:
         with self.driver.session(database=self.database) as session:
             for query in _CONSTRAINTS:
                 session.run(query).consume()
+
+    def rebuild(self, plan: ProjectionPlan) -> dict[str, Any]:
+        self.ensure_constraints()
+        with self.driver.session(database=self.database) as session:
             session.execute_write(_replace_projection, plan)
         counts = self.counts(plan.graph_id)
         if counts != plan.counts():

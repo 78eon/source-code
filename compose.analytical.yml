@@ -6,11 +6,16 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
       POSTGRES_DB: ${POSTGRES_DB:?required}
-    ports: ["127.0.0.1:${POSTGRES_PORT:-5433}:5432"]
+    ports: ["127.0.0.1:${ANALYTICS_POSTGRES_PORT:-5432}:5432"]
     volumes: [analytical_pg:/var/lib/postgresql/data]
     networks: [analytical]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$POSTGRES_PASSWORD" PGCONNECT_TIMEOUT=3
+          psql -Xw -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+          -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' >/dev/null
       interval: 3s
       timeout: 3s
       retries: 30
@@ -19,20 +24,65 @@ services:
     image: docker.io/library/neo4j:5.26.0-community
     user: "7474:7474"
     environment:
+      ANALYTICS_DATABASE: ${NEO4J_DATABASE:-neo4j}
       NEO4J_AUTH: ${NEO4J_USER:?required}/${NEO4J_PASSWORD:?required}
       NEO4J_server_memory_heap_max__size: 512m
       NEO4J_server_memory_pagecache_size: 256m
-    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    ports: ["127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474", "127.0.0.1:${NEO4J_BOLT_PORT:-7687}:7687"]
     volumes: [analytical_neo:/data]
     networks: [analytical]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     stop_grace_period: 30s
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474"]
-      interval: 5s
-      timeout: 3s
+      test:
+        - CMD-SHELL
+        - >-
+          NEO4J_USERNAME="$${NEO4J_AUTH%%/*}" NEO4J_PASSWORD="$${NEO4J_AUTH#*/}"
+          cypher-shell --non-interactive -a bolt://localhost:7687
+          -d "$$ANALYTICS_DATABASE" 'RETURN 1' >/dev/null
+      interval: 10s
+      timeout: 15s
       retries: 30
+  analytics-client:
+    profiles: [analytics]
+    build: ./deploy/analytics
+    networks: [analytical]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PGCONNECT_TIMEOUT: "5"
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
+      NEO4J_USER: ${NEO4J_USER:?required}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?required}
+    volumes:
+      - ./src:/app/src:ro
+      - ./configs/catalogues:/app/configs/catalogues:ro
+      - ./scripts/analytical_runtime.py:/app/scripts/analytical_runtime.py:ro
+  reporting:
+    extends:
+      service: analytics-client
+    profiles: [analytics]
+    entrypoint: ["python", "-B", "-m", "uvicorn"]
+    command: ["rlredteam.api.app:app", "--host", "0.0.0.0", "--port", "8765"]
+    environment:
+      RLREDTEAM_REPORTING_ONLY: "1"
+      SECURITY_RL_REQUIRE_REPORT_APPROVAL: "1"
+      SECURITY_RL_ANALYST_REPORT_IDS: ${SECURITY_RL_ANALYST_REPORT_IDS:-}
+      SECURITY_RL_API_TOKEN: ${SECURITY_RL_API_TOKEN:-${ANALYTICS_LOCAL_TOKEN:-}}
+    ports: ["127.0.0.1:${ANALYTICS_API_PORT:-8765}:8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8765/api/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
   operator:
     image: localhost/security-rl-desktop-api:dev
     profiles: [operator]
@@ -46,6 +96,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
       POSTGRES_DB: ${POSTGRES_DB:?required}
+      NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
+      PGCONNECT_TIMEOUT: "5"
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USER: ${NEO4J_USER:?required}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:?required}
@@ -60,9 +112,13 @@ services:
     command: ["doctor"]
 networks:
   analytical:
-    name: ${RLREDTEAM_NETWORK:-security-rl-development-internal}
+    name: ${RLRT_ANALYTICS_NETWORK:-security-rl-analytics-internal}
     internal: true
 volumes:
   analytical_pg:
+    external: true
+    name: ${RLRT_STORAGE_PROJECT:?select verified storage using manage.py}_analytical_pg
   analytical_neo:
+    external: true
+    name: ${RLRT_STORAGE_PROJECT:?select verified storage using manage.py}_analytical_neo
   analytical_runtime:

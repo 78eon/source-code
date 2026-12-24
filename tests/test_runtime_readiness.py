@@ -134,7 +134,10 @@ def test_compose_has_no_trainer_or_host_output_mounts():
     import yaml
 
     data = yaml.safe_load(Path("compose.analytical.yml").read_text())
-    assert set(data["services"]) == {"postgres", "neo4j", "operator"}
+    assert set(data["services"]) == {"postgres", "neo4j", "operator", "analytics-client", "reporting"}
+    client = data["services"]["analytics-client"]
+    assert client["read_only"] and all(m.endswith(":ro") for m in client["volumes"])
+    assert client["profiles"] == ["analytics"]
     mounts = data["services"]["operator"]["volumes"]
     assert ".:/app:ro" in mounts
     assert "analytical_runtime:/runtime" in mounts
@@ -193,9 +196,9 @@ def test_preflight_invalid_port_is_rejected_without_service_start(monkeypatch):
     spec = importlib.util.spec_from_file_location("preflight", "scripts/runtime_preflight.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setenv("POSTGRES_PORT", "0")
+    monkeypatch.setenv("ANALYTICS_POSTGRES_PORT", "0")
     assert module.configuration_checks()["postgres_port_valid"] is False
-    monkeypatch.setenv("POSTGRES_PORT", "15433")
+    monkeypatch.setenv("ANALYTICS_POSTGRES_PORT", "15433")
     assert module.configuration_checks()["postgres_port_valid"] is True
 
 

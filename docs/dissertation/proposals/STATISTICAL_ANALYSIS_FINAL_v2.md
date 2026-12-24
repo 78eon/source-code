@@ -1,0 +1,33 @@
+# Policy-level statistical analysis — finalized supplementary v2
+
+FINALIZED FOR OPERATOR REVIEW; no analysis outcomes calculated here. The original registered SAP (bootstrap seed73001,20,000 policy resamples,original estimands and convergence rules) remains authoritative for registered results and is not amended. This v2 resolves the supplementary draft's computational details prospectively. Existing validation and failed training reward-rise are already known; exploratory training sensitivity is retrospective robustness, never confirmatory registration.
+
+## Units and estimands
+
+L consists of ten independent trained policies, each summarized over the twenty fixed benchmark topologies. R consists of ten independently seeded decision-RNG replicas, not ten trained policies. G is a single deterministic benchmark behavior. Episodes sharing policies/topologies are crossed observations, never200 independent training replications. Inference conditions on each fixed topology benchmark and does not claim uncertainty across all possible enterprises.
+
+For each policy/replica, completion is the equally weighted mean of episode goal booleans. Mean all-episode environment length and return include successful and unsuccessful episodes. Successful-only mean/median steps use successful episodes only and are null with no successes. Report all per-policy values, valid/planned counts, mean, SD(ddof=1), median and range. A missing technical unit withholds a complete arm estimate; objective failures remain valid units.
+
+Unsuccessful-action rate within a policy/replica is sum(events.success=false)/sum(actual environment steps), with both counts shown. Direct invalid-action rate uses the recorded invalid_mask_selections numerator and the same actual-step denominator; absence is null, never silently zero. Invalid and unsuccessful categories can overlap and must not be added as disjoint failures. No-state-change events are separate. Repeats per episode are N minus the number of unique resolved(action_kind,target_entity) pairs; report the mean repeats per episode within each policy. Across policies, take the equal-weight mean of each defined per-policy metric, not a hidden pooled200-row rate.
+
+Campaign successful-only step aggregation is reported only when all ten policy means exist; otherwise retain per-policy nulls and the count with at least one success, withholding the ten-policy conditional mean/CI. Do not bootstrap with nanmean or drop zero-success policies. Efficiency must be read with completion, not ranked from short failed episodes. Without a separately certified offline shortest simulator action sequence under identical prerequisites, path-optimality ratios are WITHHELD.
+
+## Primary contrasts and effect units
+
+L−R is mean(ten L benchmark summaries) minus mean(ten R replica summaries). L−G is each L policy's benchmark difference against the single fixed G benchmark, summarized equally across the ten policies. X70−L compares the same trained policy across two different fixed topology populations, paired by policy ID, not by different topology IDs. Completion effects are percentage points. Secondary effects use natural units (steps, return, rates, repeats). No standardized effect is invented when its denominator is zero; no infinite Cohen's d or automatic p-value is reported.
+
+## Exact supplementary resampling
+
+Use NumPy default_rng(83001),20,000 resamples,95% pointwise percentile intervals,linear quantiles. Draw a learned index matrix of shape(20000,10) using rng.integers(0,10,...), then a random-replica matrix of the same shape from the same RNG. Stable input order is ascending policy/replica ID. Save both index matrices and the analysis/library hashes. Reuse the learned matrix across all L metrics and all three contrasts; use the independent R matrix only for L−R. For each draw, average the sampled whole-policy/replica summaries. G is fixed; X70 and L components use identical learned indices to preserve the policy pairing. Do not resample episode rows as trained agents.
+
+This deliberately resolves shared-RNG consumption and covariance ambiguity before outcomes. It is separate from the registered seed73001 analysis. Report pointwise intervals with small-N/fixed-benchmark limitations. No familywise significance, confirmatory p-value, superiority threshold or post-hoc test selection is authorized. Descriptive Wilson intervals use z=1.959963984540054 and explicit fixed-topology/Bernoulli caveats; do not report pooled200-observation binomial intervals as trained-policy uncertainty. Constant vectors produce degenerate sample-bootstrap intervals; they are not certainty about unobserved policies or networks.
+
+## Exploratory convergence sensitivity — fixed28-cell grid
+
+Use original completed training returns only, with first100 and final300 windows unchanged. Retain each policy's original stability, late-collapse and diagnostic decisions. Explore the Cartesian grid absolute_floor∈{0,2.5,5,10} and relative_fraction∈{0,0.025,0.05,0.075,0.10,0.15,0.20}. For every cell, evaluate late_mean−early_mean >= max(absolute_floor,relative_fraction*abs(early_mean)). The registered floor5/fraction0.10 cell is included and must reproduce the original0/10 reward-rise result. Report all28 cells in ascending floor/fraction order, per-policy booleans, pass counts, and original-rule outcomes alongside them. If reporting a composite sensitivity count, vary only that rise predicate; retain all other registered components.
+
+This grid is newly specified for an explicitly exploratory analysis after training/validation findings were already known. It does not retrospectively register training outcomes, redefine a policy as converged, tune any learner, select a checkpoint, change a threshold for the dissertation's registered decision, or justify rerunning training. No grid cell was computed during preparation. No held-out or supplementary outcomes enter this analysis. Do not select a favorable subset, alternate smoothing/window or negative-rise criterion after viewing the grid.
+
+## Failures, exclusions and reporting
+
+Every valid objective failure,0%/100% outcome,failed reward-rise policy and disappointing result remains. No P4b saturation-eligibility exclusion is imported. Withhold primary complete-arm comparisons after technical incompleteness; retain complete raw records and present partial descriptive counts clearly labeled incomplete. No imputation, automatic retries or replacement policies. Preserve immutable inputs, resampling indices, all per-unit/per-policy outputs, checksums, source versions and software/runtime identity. Freeze this plan and its JSON contract before any new outcome access.

@@ -25,9 +25,9 @@ def configuration_checks():
         "NEO4J_PASSWORD",
     ):
         checks[field + "_configured"] = bool(os.environ.get(field))
-    port = os.environ.get("POSTGRES_PORT", "5433")
+    port = os.environ.get("ANALYTICS_POSTGRES_PORT", "5432")
     checks["postgres_port_valid"] = port.isdigit() and 1 <= int(port) <= 65535
-    network = os.environ.get("RLREDTEAM_NETWORK", "security-rl-development-internal")
+    network = "security-rl-analytics-internal"
     checks["network_name"] = bool(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}", network))
     return checks
 
@@ -90,11 +90,20 @@ def inspect(root=ROOT, output=None):
         and os.access(output, os.W_OK)
         and bool(Path(output).stat().st_mode & 0o222)
     )
-    network = os.environ.get("RLREDTEAM_NETWORK", "security-rl-development-internal")
+    network = "security-rl-analytics-internal"
     checks["network_name"] = bool(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}", network))
-    for port in (5433, 7474, 7687, 8765):
-        with socket.socket() as sock:
-            checks[f"port_{port}_free"] = sock.connect_ex(("127.0.0.1", port)) != 0
+    for variable, default in (("ANALYTICS_POSTGRES_PORT", "5432"), ("NEO4J_HTTP_PORT", "7474"),
+                              ("NEO4J_BOLT_PORT", "7687"), ("ANALYTICS_API_PORT", "8765")):
+        value = os.environ.get(variable, default)
+        if not value.isascii() or not value.isdigit() or not 1 <= int(value) <= 65535:
+            checks[variable + "_valid"] = False
+            continue
+        port = int(value)
+        try:
+            with socket.socket() as sock:
+                checks[f"port_{port}_free"] = sock.connect_ex(("127.0.0.1", port)) != 0
+        except OSError:
+            checks[f"port_{port}_free"] = False
     for field in (
         "POSTGRES_USER",
         "POSTGRES_PASSWORD",
@@ -134,7 +143,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--configuration-only", action="store_true")
     parser.add_argument("--wait-services", action="store_true")
-    parser.add_argument("--project", default="security-rl-development")
+    parser.add_argument("--project", default="security-rl-analytics")
     args = parser.parse_args()
     try:
         if args.wait_services:

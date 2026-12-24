@@ -21,6 +21,7 @@ def create_app(
     research_reader=None,
     simulation_service=None,
     trajectory_reader=None,
+    reporting_only=False,
 ):
     app = FastAPI(title="Security-RL Analyst", docs_url=None, redoc_url=None, openapi_url=None)
     service = service or AnalystService()
@@ -144,6 +145,9 @@ def create_app(
     def simulation(simulation_id: str):
         return detail(invoke(service.simulations)["items"], "id", simulation_id)
 
+    if reporting_only:
+        return app
+
     from .lab_input import router
 
     app.include_router(router(lab_input_service, authorize))
@@ -162,4 +166,4 @@ def create_app(
     return app
 
 
-app = create_app()
+app = create_app(reporting_only=os.environ.get("RLREDTEAM_REPORTING_ONLY") == "1")

@@ -1,0 +1,21 @@
+name: Analytical storage
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  disposable:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: docker compose version
+      - run: python deploy/validate_analytics.py --engine docker

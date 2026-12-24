@@ -2,7 +2,7 @@
 
 import re
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 MAX_SERVICE_TEMPLATES = 12
 
@@ -123,7 +123,29 @@ class ExampleOrigin(StrictModel):
     topology_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+def version_class(generator, control):
+    pairs = {(None, None): "legacy", ("v2", None): "early",
+             ("v2", "v2"): "firewall", ("v3", "v3"): "factor"}
+    if (generator, control) not in pairs:
+        raise ValueError(f"Unsupported generator/control versions: {generator!r}/{control!r}")
+    return pairs[generator, control]
+
+
 class SimulationSpec(StrictModel):
+    generator_version: Literal["v1", "v2", "v3"] = "v1"
+    control_model_version: Literal["v2", "v3"] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_generator_version(self, handler):
+        document = handler(self)
+        # Preserve the original sealed specification/preset hashes for legacy runs.
+        # Missing version and explicit v1 have precisely the same legacy meaning.
+        if self.generator_version == "v1":
+            document.pop("generator_version", None)
+        if self.control_model_version is None:
+            document.pop("control_model_version", None)
+        return document
+
     name: str = Field(min_length=1, max_length=100)
     critical_asset_label: str | None = Field(default=None, min_length=1, max_length=100)
     example_origin: ExampleOrigin | None = None
@@ -166,6 +188,7 @@ class SimulationSpec(StrictModel):
 
     @model_validator(mode="after")
     def consistent(self):
+        version_class(None if self.generator_version == "v1" else self.generator_version, self.control_model_version)
         if self.objective in {"privilege objective", "lateral-movement objective"}:
             raise ValueError(
                 "This adapter supports asset-access objectives only; privilege/lateral objectives are unavailable"

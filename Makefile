@@ -13,17 +13,16 @@ export RLREDTEAM_NETWORK ?= security-rl-development-internal
 
 # Explicit engineering-only surface. Never sources .env or starts the app trainer.
 .DEFAULT_GOAL := help
-ANALYTICAL_COMPOSE = podman compose --env-file /dev/null -p "$(COMPOSE_PROJECT_NAME)" -f compose.analytical.yml
-ANALYTICAL_OPERATOR = $(ANALYTICAL_COMPOSE) --profile operator
+# Analytical targets have their own namespace even if development variables are exported.
+ANALYTICAL_COMPOSE = RLRT_STORAGE_PROJECT=security-rl-analytics RLRT_ANALYTICS_NETWORK=security-rl-analytics-internal podman compose --env-file /dev/null -p security-rl-analytics -f compose.analytical.yml
+ANALYTICAL_OPERATOR = python3 manage.py doctor --engine podman && $(ANALYTICAL_COMPOSE) --profile operator
 .PHONY: preflight services-up services-down migrate desktop-doctor desktop-data neo4j-rebuild-report test-analytical
 preflight:
 	python3 -B scripts/runtime_preflight.py
 services-up:
-	python3 -B scripts/runtime_preflight.py --configuration-only
-	$(ANALYTICAL_COMPOSE) up -d postgres neo4j
-	python3 -B scripts/runtime_preflight.py --wait-services --project "$(COMPOSE_PROJECT_NAME)"
+	python3 manage.py start-analytics --engine podman
 services-down:
-	$(ANALYTICAL_COMPOSE) down
+	python3 manage.py stop-analytics --engine podman
 migrate:
 	$(ANALYTICAL_OPERATOR) run --rm -T operator migrate
 .PHONY: migrate-workspace

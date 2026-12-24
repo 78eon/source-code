@@ -1,0 +1,1559 @@
+[
+  {
+    "preset_id": "small-office",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": true,
+        "mfa": false,
+        "monitoring": true,
+        "patch_coverage": 0.0,
+        "restricted_administration": false,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Critical File Server",
+      "description": "Small synthetic office: workstation, file and web services with moderate segmentation.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 6,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "office users",
+          "subnet": 0
+        },
+        {
+          "category": "router",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "synthetic router/firewall",
+          "subnet": 0
+        },
+        {
+          "category": "file server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "critical file repository",
+          "subnet": 1
+        },
+        {
+          "category": "web server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "office portal",
+          "subnet": 1
+        },
+        {
+          "category": "firewall",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "boundary control",
+          "subnet": 1
+        }
+      ],
+      "dmz": false,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 10,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Small Office \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "generic enterprise",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "small-office",
+      "seed": 101,
+      "segmentation": "balanced",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "file sharing",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Users",
+          "role": "workstations",
+          "size": 7
+        },
+        {
+          "label": "Servers",
+          "role": "servers",
+          "size": 3
+        }
+      ],
+      "target_group": 2,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 8.0,
+        "cvss_min": 2.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "medium",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "92e045476c4fa2b668b79299a1ddb34f31a373b6f2e005fd69c1f7120191150d",
+    "topology_sha256": "6e25e2ac54f3b02b238ab58c0fb2d0fa2f4ae9d93c6b63e697243c2105c7434f"
+  },
+  {
+    "preset_id": "healthcare",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": true,
+        "mfa": true,
+        "monitoring": true,
+        "patch_coverage": 0.2,
+        "restricted_administration": true,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Patient Records Database",
+      "description": "Synthetic clinical and administration networks; outdated service labels and restricted administration with MFA-like control.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 5,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "clinician workstations",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "administration workstations",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 6,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "clinical systems",
+          "subnet": 1
+        },
+        {
+          "category": "web server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "synthetic patient portal",
+          "subnet": 2
+        },
+        {
+          "category": "application server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "clinical applications",
+          "subnet": 2
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "synthetic identity",
+          "subnet": 2
+        },
+        {
+          "category": "file server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "shared files",
+          "subnet": 2
+        },
+        {
+          "category": "database server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "patient-record-like database",
+          "subnet": 3
+        },
+        {
+          "category": "database server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "support database",
+          "subnet": 3
+        },
+        {
+          "category": "security appliance",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "monitoring",
+          "subnet": 4
+        },
+        {
+          "category": "workstation",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "administration",
+          "subnet": 4
+        }
+      ],
+      "dmz": false,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 24,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Healthcare Enterprise \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "healthcare",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "healthcare",
+      "seed": 202,
+      "segmentation": "balanced",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "file sharing",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Users",
+          "role": "workstations",
+          "size": 8
+        },
+        {
+          "label": "Clinical",
+          "role": "internal",
+          "size": 6
+        },
+        {
+          "label": "Servers",
+          "role": "servers",
+          "size": 5
+        },
+        {
+          "label": "Database",
+          "role": "database",
+          "size": 2
+        },
+        {
+          "label": "Management",
+          "role": "management",
+          "size": 3
+        }
+      ],
+      "target_group": 7,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 9.5,
+        "cvss_min": 4.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "high",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "d7b5019229b7f0ffd59d6c04927a03e958d9745b23558e25058c03ee72a12e8c",
+    "topology_sha256": "d9d35ddf3d4687667fd443c686607594bb720e463e8a0afff95c9b012c540f19"
+  },
+  {
+    "preset_id": "financial-services",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": true,
+        "firewall_segmentation": true,
+        "mfa": true,
+        "monitoring": true,
+        "patch_coverage": 0.35,
+        "restricted_administration": true,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Transaction Database",
+      "description": "Synthetic financial services with a DMZ, layered networks, restricted administration and partial patching.",
+      "devices": [
+        {
+          "category": "web server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "public synthetic portal",
+          "subnet": 0
+        },
+        {
+          "category": "proxy",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "DMZ proxy",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 10,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "business users",
+          "subnet": 1
+        },
+        {
+          "category": "application server",
+          "count": 4,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "API/application servers",
+          "subnet": 2
+        },
+        {
+          "category": "load balancer",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "application ingress",
+          "subnet": 2
+        },
+        {
+          "category": "database server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "transaction-like database",
+          "subnet": 3
+        },
+        {
+          "category": "database server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "support databases",
+          "subnet": 3
+        },
+        {
+          "category": "workstation",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "admin workstation",
+          "subnet": 4
+        },
+        {
+          "category": "security appliance",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "logging/monitoring",
+          "subnet": 4
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "directory service",
+          "subnet": 5
+        },
+        {
+          "category": "file server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "critical-services files",
+          "subnet": 5
+        }
+      ],
+      "dmz": true,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 28,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Financial Services \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "finance",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "financial-services",
+      "seed": 304,
+      "segmentation": "balanced",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "host",
+          "authentication_required": true,
+          "device_group": 5,
+          "importance": "medium",
+          "name": "database service",
+          "port": 5432,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "DMZ",
+          "role": "DMZ",
+          "size": 3
+        },
+        {
+          "label": "Users",
+          "role": "workstations",
+          "size": 10
+        },
+        {
+          "label": "Applications",
+          "role": "servers",
+          "size": 5
+        },
+        {
+          "label": "Database",
+          "role": "database",
+          "size": 3
+        },
+        {
+          "label": "Management",
+          "role": "management",
+          "size": 4
+        },
+        {
+          "label": "Critical services",
+          "role": "internal",
+          "size": 3
+        }
+      ],
+      "target_group": 5,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 9.8,
+        "cvss_min": 3.0,
+        "mode": "automatic_synthetic",
+        "per_host": 2,
+        "privilege": "user",
+        "risk_profile": "high",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "915c5aaf6e668f694add439a5d7f8e5f83a76cc6d51bb18168dd3751d74e3539",
+    "topology_sha256": "2cb6538957cc308dff912a160b0fcfba25a85f42aacf585d27465f04b45a4737"
+  },
+  {
+    "preset_id": "university",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": false,
+        "mfa": false,
+        "monitoring": true,
+        "patch_coverage": 0.15,
+        "restricted_administration": false,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Research Data Server",
+      "description": "Broad synthetic campus reachability across student, staff, research and administrative networks.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 10,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "student workstations",
+          "subnet": 0
+        },
+        {
+          "category": "printer",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "student printing",
+          "subnet": 0
+        },
+        {
+          "category": "IoT-like device",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "synthetic campus device",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 8,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "lecturer workstations",
+          "subnet": 1
+        },
+        {
+          "category": "web server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "LMS-like service",
+          "subnet": 2
+        },
+        {
+          "category": "file server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "shared files",
+          "subnet": 2
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "campus identity",
+          "subnet": 2
+        },
+        {
+          "category": "database server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "synthetic learning records",
+          "subnet": 2
+        },
+        {
+          "category": "server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "research data repository",
+          "subnet": 3
+        },
+        {
+          "category": "server",
+          "count": 5,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "research compute",
+          "subnet": 3
+        },
+        {
+          "category": "workstation",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "administration",
+          "subnet": 4
+        },
+        {
+          "category": "security appliance",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "monitoring",
+          "subnet": 4
+        }
+      ],
+      "dmz": false,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 36,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "University / Education Network \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "education",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "university",
+      "seed": 404,
+      "segmentation": "low",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "file sharing",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Students",
+          "role": "workstations",
+          "size": 12
+        },
+        {
+          "label": "Staff",
+          "role": "workstations",
+          "size": 8
+        },
+        {
+          "label": "Servers",
+          "role": "servers",
+          "size": 6
+        },
+        {
+          "label": "Research",
+          "role": "internal",
+          "size": 6
+        },
+        {
+          "label": "Administration",
+          "role": "management",
+          "size": 4
+        }
+      ],
+      "target_group": 8,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 9.8,
+        "cvss_min": 0.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "medium",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "2e735a5372f3c61358b56bdc656efb55698d236dcd305c23dd51ff65f7889f08",
+    "topology_sha256": "fcefe3cda7255734b5cb0ed8037d6d0325ae1813ab1816bef7e733a99066bcb0"
+  },
+  {
+    "preset_id": "manufacturing",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": true,
+        "mfa": false,
+        "monitoring": true,
+        "patch_coverage": 0.25,
+        "restricted_administration": true,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Production Control Repository",
+      "description": "Abstract production-support topology only. No ICS protocols, exploitation or operational control.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 6,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "corporate users",
+          "subnet": 0
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "abstract identity service",
+          "subnet": 0
+        },
+        {
+          "category": "file server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "corporate files",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 6,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "engineering workstations",
+          "subnet": 1
+        },
+        {
+          "category": "workstation",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "administration",
+          "subnet": 2
+        },
+        {
+          "category": "security appliance",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "monitoring",
+          "subnet": 2
+        },
+        {
+          "category": "file server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "production repository",
+          "subnet": 3
+        },
+        {
+          "category": "server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "historian-like synthetic server",
+          "subnet": 3
+        },
+        {
+          "category": "application server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "production-support application",
+          "subnet": 3
+        },
+        {
+          "category": "IoT-like device",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "generic synthetic devices",
+          "subnet": 3
+        }
+      ],
+      "dmz": false,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 24,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Manufacturing / OT-like Enterprise \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "manufacturing",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "manufacturing",
+      "seed": 505,
+      "segmentation": "balanced",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "file sharing",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Corporate",
+          "role": "workstations",
+          "size": 8
+        },
+        {
+          "label": "Engineering",
+          "role": "internal",
+          "size": 6
+        },
+        {
+          "label": "Management",
+          "role": "management",
+          "size": 4
+        },
+        {
+          "label": "Production support",
+          "role": "servers",
+          "size": 6
+        }
+      ],
+      "target_group": 6,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 8.5,
+        "cvss_min": 1.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "medium",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "0aae78311d9940f2e65b0a412d350d160ff1c267092bfbeb4151f94be6c186c5",
+    "topology_sha256": "a98d09663894a9e7b819722a08198c324c460049742baacbb936ea0c8dc1c5b5"
+  },
+  {
+    "preset_id": "hardened-enterprise",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": true,
+        "firewall_segmentation": true,
+        "mfa": true,
+        "monitoring": true,
+        "patch_coverage": 1.0,
+        "restricted_administration": true,
+        "service_hardening": true
+      },
+      "critical_asset_label": "Synthetic Isolated Critical Database",
+      "description": "Strict segmentation and an isolated objective. Failure to reach the objective is a valid model outcome.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 8,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "hardened users",
+          "subnet": 0
+        },
+        {
+          "category": "application server",
+          "count": 5,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "hardened applications",
+          "subnet": 1
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "restricted identity",
+          "subnet": 1
+        },
+        {
+          "category": "workstation",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-1",
+          "role": "restricted administration",
+          "subnet": 2
+        },
+        {
+          "category": "security appliance",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "monitoring",
+          "subnet": 2
+        },
+        {
+          "category": "database server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "isolated critical database",
+          "subnet": 3
+        },
+        {
+          "category": "storage/NAS",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-1",
+          "role": "patched storage",
+          "subnet": 3
+        }
+      ],
+      "dmz": false,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 22,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Highly Segmented / Hardened Enterprise \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "generic enterprise",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "hardened-enterprise",
+      "seed": 606,
+      "segmentation": "strict",
+      "services": [
+        {
+          "accessibility": "host",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Users",
+          "role": "workstations",
+          "size": 8
+        },
+        {
+          "label": "Applications",
+          "role": "servers",
+          "size": 6
+        },
+        {
+          "label": "Management",
+          "role": "management",
+          "size": 4
+        },
+        {
+          "label": "Isolated critical",
+          "role": "isolated critical",
+          "size": 4
+        }
+      ],
+      "target_group": 5,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 3.9,
+        "cvss_min": 0.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "hardened",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "64ccfeaafd6b9b35b84fe7c71ecd1c528e659e6b7b16bfaa197eef0def5cb05e",
+    "topology_sha256": "f294a05bfcfbe93ecd344da16f86093d09cdaeab487d3651b9ffdb525d7baadf"
+  },
+  {
+    "preset_id": "vulnerable-lab",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": false,
+        "mfa": false,
+        "monitoring": false,
+        "patch_coverage": 0.0,
+        "restricted_administration": false,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Lab Crown Jewel",
+      "description": "Synthetic intentionally vulnerable training environment. Multiple abstract access routes; no exploit payloads.",
+      "devices": [
+        {
+          "category": "workstation",
+          "count": 4,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "training workstations",
+          "subnet": 0
+        },
+        {
+          "category": "web server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "synthetic exposed web",
+          "subnet": 0
+        },
+        {
+          "category": "application server",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "training applications",
+          "subnet": 1
+        },
+        {
+          "category": "file server",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "critical lab files",
+          "subnet": 1
+        },
+        {
+          "category": "database server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "training databases",
+          "subnet": 1
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "synthetic lab identity",
+          "subnet": 1
+        }
+      ],
+      "dmz": true,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 12,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Intentionally Vulnerable Training Lab \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "technology",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "vulnerable-lab",
+      "seed": 707,
+      "segmentation": "low",
+      "services": [
+        {
+          "accessibility": "synthetic exposed",
+          "authentication_required": false,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTP",
+          "port": 80,
+          "version": "synthetic-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "SSH",
+          "port": 22,
+          "version": "synthetic-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "SMB",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "Synthetic exposed lab",
+          "role": "DMZ",
+          "size": 5
+        },
+        {
+          "label": "Internal lab",
+          "role": "servers",
+          "size": 7
+        }
+      ],
+      "target_group": 3,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 10.0,
+        "cvss_min": 0.0,
+        "mode": "automatic_synthetic",
+        "per_host": 2,
+        "privilege": "user",
+        "risk_profile": "intentionally vulnerable lab",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "d7ea832cf3c98d0e879779ae96d95bd96cc333ffbef73170b710791a84cf2b32",
+    "topology_sha256": "2a4c131700ea5af71d1c42b4dc8d81af794dafec34165d5aa0a2a99e6b330e9d"
+  },
+  {
+    "preset_id": "large-enterprise",
+    "specification": {
+      "action_masking": true,
+      "analyst_notes": "",
+      "controls": {
+        "endpoint_protection": false,
+        "firewall_segmentation": true,
+        "mfa": true,
+        "monitoring": true,
+        "patch_coverage": 0.3,
+        "restricted_administration": false,
+        "service_hardening": false
+      },
+      "critical_asset_label": "Synthetic Enterprise Critical Repository",
+      "description": "Bounded 40-device enterprise demonstration within the current engineering limit; not a 50\u201360-device scalability claim.",
+      "devices": [
+        {
+          "category": "web server",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "public synthetic services",
+          "subnet": 0
+        },
+        {
+          "category": "proxy",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": true,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "DMZ proxy",
+          "subnet": 0
+        },
+        {
+          "category": "workstation",
+          "count": 14,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "business users",
+          "subnet": 1
+        },
+        {
+          "category": "application server",
+          "count": 6,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "enterprise applications",
+          "subnet": 2
+        },
+        {
+          "category": "file server",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "department files",
+          "subnet": 2
+        },
+        {
+          "category": "database server",
+          "count": 4,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "business databases",
+          "subnet": 3
+        },
+        {
+          "category": "workstation",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Windows",
+          "os_version": "synthetic-legacy-1",
+          "role": "administration",
+          "subnet": 4
+        },
+        {
+          "category": "security appliance",
+          "count": 2,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "monitoring",
+          "subnet": 4
+        },
+        {
+          "category": "storage/NAS",
+          "count": 1,
+          "criticality": "critical",
+          "crown_jewel": true,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "critical asset repository",
+          "subnet": 5
+        },
+        {
+          "category": "identity server",
+          "count": 1,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "identity",
+          "subnet": 5
+        },
+        {
+          "category": "server",
+          "count": 3,
+          "criticality": "medium",
+          "crown_jewel": false,
+          "internet_exposed": false,
+          "os_family": "Linux",
+          "os_version": "synthetic-legacy-1",
+          "role": "critical services",
+          "subnet": 5
+        }
+      ],
+      "dmz": true,
+      "episodes": 1,
+      "example_origin": null,
+      "hosts": 40,
+      "identity_roles": [
+        "standard user"
+      ],
+      "max_steps": 200,
+      "name": "Large Enterprise \u2014 bounded 40-device demo \u2014 synthetic assessment",
+      "objective": "establish simulated access",
+      "organisation_type": "generic enterprise",
+      "partial_observability": true,
+      "policy_id": "engineering-observation-heuristic-v1",
+      "reward_profile": "engineering-exclusive-v1",
+      "scenario_label": "large-enterprise",
+      "seed": 808,
+      "segmentation": "balanced",
+      "services": [
+        {
+          "accessibility": "subnet",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "HTTPS",
+          "port": 443,
+          "version": "synthetic-legacy-1"
+        },
+        {
+          "accessibility": "enterprise",
+          "authentication_required": true,
+          "device_group": null,
+          "importance": "medium",
+          "name": "file sharing",
+          "port": 445,
+          "version": "synthetic-1"
+        }
+      ],
+      "subnets": [
+        {
+          "label": "DMZ",
+          "role": "DMZ",
+          "size": 4
+        },
+        {
+          "label": "Business users",
+          "role": "workstations",
+          "size": 14
+        },
+        {
+          "label": "Servers",
+          "role": "servers",
+          "size": 8
+        },
+        {
+          "label": "Databases",
+          "role": "database",
+          "size": 4
+        },
+        {
+          "label": "Management",
+          "role": "management",
+          "size": 5
+        },
+        {
+          "label": "Critical assets",
+          "role": "internal",
+          "size": 5
+        }
+      ],
+      "target_group": 8,
+      "vulnerabilities": {
+        "access": "remote",
+        "catalogue_ids": [],
+        "cvss_max": 10.0,
+        "cvss_min": 0.0,
+        "mode": "automatic_synthetic",
+        "per_host": 1,
+        "privilege": "user",
+        "risk_profile": "high",
+        "service_index": 0
+      }
+    },
+    "specification_sha256": "555c8c9d2abb845ae543b3cc4710bc4218de0a266f9f0d9ca5b92bb52e1acb55",
+    "topology_sha256": "94b59e770d84eca15ca99b851bc22888fc5a9466d5648fa891fb229ab3924e55"
+  }
+]

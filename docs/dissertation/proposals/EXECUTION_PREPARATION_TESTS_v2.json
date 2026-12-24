@@ -1,0 +1,37 @@
+{
+  "execution_authorized": false,
+  "host_result": "34 passed in 10.85s",
+  "host_tests": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 34
+  },
+  "new_experiments_executed": 0,
+  "package_metadata_probe": "PASS; no Torch, sb3_contrib or scientific runtime imported",
+  "patch_reconstruction": "PASS; four files byte-identical",
+  "real_power_loss_test": false,
+  "registered_image_identity": "VERIFIED",
+  "registered_image_tests": {
+    "failed": 0,
+    "network": "none",
+    "passed": 34,
+    "reported_duration_seconds": 1.44,
+    "repository_mount": "read-only",
+    "test_storage": "disposable /tmp tmpfs",
+    "tests": 34
+  },
+  "ruff": {
+    "cache_disabled": true,
+    "final_result": "PASS",
+    "image": "b3f6e30427bd549301013f30fc26daf4e19026ab8d596b09a24537e0b2b40d4e",
+    "scope": [
+      "scripts/heldout_evidence_store.py",
+      "scripts/evaluate_registered_heldout_persistence_v2.py",
+      "tests/test_heldout_persistence_v2.py",
+      "tests/test_supplementary_protocol_v2.py"
+    ]
+  },
+  "schema": "execution-preparation-v2-test-record",
+  "shell_syntax_blocks_checked": 5
+}

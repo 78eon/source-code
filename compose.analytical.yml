@@ -70,6 +70,9 @@ services:
     extends:
       service: analytics-client
     profiles: [analytics]
+    volumes:
+      - ./results/experiment_01/metadata/experiment.json:/app/results/experiment_01/metadata/experiment.json:ro
+      - ./results/experiment_01/summaries/analysis.json:/app/results/experiment_01/summaries/analysis.json:ro
     entrypoint: ["python", "-B", "-m", "uvicorn"]
     command: ["rlredteam.api.app:app", "--host", "0.0.0.0", "--port", "8765"]
     environment:

@@ -49,6 +49,36 @@ POSTGRES_HOST and NEO4J_URI for their own endpoint. A port conflict or failed
 authentication stops the command. Verify engine/project and credentials before
 retrying. Avoid printing rendered Compose configuration because it includes secrets.
 
+## Report the recorded experiment without importing data
+
+From the repository root, display the archived evaluation using standard-library Python:
+
+    python src/rlredteam/application/experiment_01_results.py
+
+With reporting running, the same JSON is available at authenticated
+GET /api/research/experiment-01 (default http://127.0.0.1:8765).
+Supply the existing reporting token as a Bearer token. The server reads two
+read-only files from results/experiment_01: metadata/experiment.json and
+summaries/analysis.json. Their SHA-256 checks use canonical LF text from
+the tracked evidence at 9e7d633. Missing or changed input produces HTTP 503.
+The output retains the original run and database experiment identifiers,
+code commit, config/CVE hashes, topology identity and recorded per-run
+success rates. The file digest verifies the committed summary source; the
+reader does not claim to revalidate the entire trace package at request time.
+
+All 20 checkpoints failed the preregistered stability criterion. The 200
+recorded evaluation episodes are provisional pipeline evidence. They do not
+establish reward-shaping superiority. This read path requires neither database
+credentials on the client nor historical archives, checkpoint files, simulation
+or database imports. The separate manage.py report command reads experiments
+already persisted in PostgreSQL. Neo4j remains a derived graph.
+
+For deeper offline verification, scripts/generate_attack_path_report.py can
+reconstruct the existing Phase 14 report from the recorded trajectories.
+Use a new private output path and omit --postgres for file-only verification.
+The analytical operator's --source import uses another protocol and population;
+do not feed it experiment_01 or relabel this experiment as registered validation.
+
 ## Backups and disposable restoration
 
 Use `python manage.py backup --output /private/path/evidence.dump` with a new
@@ -146,8 +176,9 @@ labels, stop and inspect the original setup. Do not relabel volumes or use
 
 The fixture runner selects a random project, separate network and available
 loopback ports. It builds from a temporary copy of application source and
-catalogues, generates synthetic credentials, and never copies the local .env,
-checkpoints, results or evidence stores. It verifies repeated migration and
+catalogues and the two tracked experiment summary inputs used by reporting.
+It generates disposable credentials and excludes the local .env, checkpoints,
+raw traces and database volumes. It verifies repeated migration and
 fixture synchronisation, checks read access, compares restored records and
 exercises service outages. The expected final line is:
 

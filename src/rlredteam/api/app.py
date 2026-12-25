@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+from rlredteam.application.experiment_01_results import read_results
 from rlredteam.application.registered_results import RegisteredResults, RegisteredResultsReader
 
 from .services import AnalystService
@@ -81,6 +82,10 @@ def create_app(
     @app.get("/api/research/registered-results", dependencies=auth, response_model=RegisteredResults)
     def registered_results():
         return invoke((research_reader or RegisteredResultsReader()).read)
+
+    @app.get("/api/research/experiment-01", dependencies=auth)
+    def recorded_experiment():
+        return invoke(read_results)
 
     @app.get("/api/assets", dependencies=auth)
     def assets():

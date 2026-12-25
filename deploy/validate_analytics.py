@@ -53,9 +53,13 @@ def validate(engine, work):
             sock.close()
 
     checkout = work / "checkout"
-    # Copy only the source and catalogue files needed by the read-only mounts.
+    # Copy only the application inputs needed by the read-only mounts.
     for name in ("src/rlredteam", "configs/catalogues", "deploy/analytics"):
         shutil.copytree(ROOT / name, checkout / name, ignore=shutil.ignore_patterns("__pycache__"))
+    for name in ("metadata/experiment.json", "summaries/analysis.json"):
+        relative = Path("results/experiment_01") / name
+        (checkout / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, checkout / relative)
     (checkout / "scripts").mkdir()
     for name in ("manage.py", "compose.analytical.yml", "scripts/analytical_runtime.py"):
         shutil.copyfile(ROOT / name, checkout / name)
@@ -170,6 +174,11 @@ def validate(engine, work):
         token = (checkout / ".analytics-token").read_text().strip()
         with urlopen(Request(url, headers={"Authorization": "Bearer " + token}), timeout=10) as reply:
             json.load(reply)
+        recorded_url = url.replace("/api/reports", "/api/research/experiment-01")
+        with urlopen(Request(recorded_url, headers={"Authorization": "Bearer " + token}), timeout=10) as reply:
+            recorded = json.load(reply)
+        assert recorded["failed_stability"] == 20 and len(recorded["runs"]) == 20
+
     finally:
         original = sys.exc_info()[1]
         try:
